@@ -3,7 +3,9 @@ import { useId, useRef, useState } from 'react'
 import { Brand, Icon } from '../../ui'
 import type { Field, Mode, Values } from '../../validation'
 import { fieldsFor, initialValues, validate } from '../../validation'
+import AuthPreview from './components/AuthPreview'
 import './styles/auth.css'
+import './styles/preview.css'
 
 const labels: Record<Field, string> = {
 	login: 'Логин',
@@ -233,6 +235,7 @@ export default function AuthScreen({
 						</div>
 					</div>
 				</section>
+				<AuthPreview />
 			</main>
 			<footer className='page-footer'>
 				<span>© {new Date().getFullYear()} NightFall</span>
