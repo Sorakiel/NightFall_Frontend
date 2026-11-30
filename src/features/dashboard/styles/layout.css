@@ -1,0 +1,280 @@
+.dashboard-shell {
+	display: flex;
+	gap: var(--space-6);
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	min-height: 100svh;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: var(--bg-page);
+	padding: 1.125rem;
+	color-scheme: var(--color-scheme);
+	color: var(--text-primary);
+}
+
+.dash-main {
+	min-width: 0;
+	flex: 1;
+	background: var(--bg-workspace);
+	border-radius: var(--radius-panel);
+	padding: 1.125rem;
+}
+
+.dash-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 15px;
+	margin-bottom: 1.375rem;
+}
+
+.month-control {
+	position: relative;
+	display: flex;
+	align-items: center;
+	border-radius: var(--radius-small);
+	background: var(--bg-control);
+	color: var(--text-primary);
+	padding-left: 11px;
+	border-color: var(--border);
+}
+
+.month-control select {
+	font-size: var(--font-small);
+	padding: 9px 26px 9px 9px;
+}
+
+.month-control > span:last-child {
+	position: absolute;
+	right: 9px;
+	pointer-events: none;
+	font-size: var(--font-small);
+}
+
+select option {
+	background: var(--bg-card);
+	color: var(--text-primary);
+}
+
+.dash-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+}
+
+.demo-chip {
+	font-size: 0.625rem;
+	color: var(--text-muted);
+}
+
+.dashboard-search-button {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	background: var(--accent);
+	border: 1px solid var(--accent);
+	border-radius: var(--radius-small);
+	padding: var(--space-2) var(--space-3);
+	color: var(--text-on-accent);
+	font-size: var(--font-small);
+	box-shadow: var(--shadow);
+}
+
+.dashboard-search-button:hover {
+	filter: brightness(1.13);
+}
+
+.dash-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-areas: 'insight balance expense' 'transactions transactions history';
+	gap: var(--space-5);
+	align-items: stretch;
+}
+
+.expense-chart {
+	display: flex;
+	margin-top: 1.375rem;
+	height: 10.75rem;
+}
+
+body:has(.dashboard-shell) {
+	background: var(--bg-page);
+}
+
+.dashboard-shell:not(.view-overview) .dash-grid {
+	display: block;
+}
+
+.dashboard-shell:not(.view-overview) .expense-chart {
+	height: 300px;
+	max-width: 850px;
+	margin: 1.875rem auto;
+}
+
+.filter-toggle[aria-expanded='true'] {
+	background: var(--accent-soft);
+	border-color: var(--accent);
+}
+
+@media (max-width: 950px) {
+	.dash-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-areas: 'insight expense' 'balance history' 'transactions transactions';
+	}
+}
+
+@media (max-width: 700px) {
+	.dashboard-shell {
+		display: block;
+	}
+
+	.dash-header {
+		margin-bottom: var(--space-4);
+		gap: 0.625rem;
+	}
+
+	.demo-chip {
+		display: none;
+	}
+
+	.dashboard-search-button {
+		font-size: 0.625rem;
+		padding: 9px;
+	}
+
+	.month-control select {
+		font-size: 0.625rem;
+		padding-left: 0.375rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.dash-grid {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: 'insight' 'balance' 'expense' 'transactions' 'history';
+	}
+
+	.dashboard-search-button {
+		gap: var(--space-1);
+		padding: 9px 0.375rem;
+	}
+
+	.dashboard-search-button svg {
+		width: 12px;
+	}
+
+	.month-control {
+		padding-left: 7px;
+	}
+
+	.month-control > svg {
+		width: 13px;
+	}
+}
+
+@media (max-width: 700px) {
+	.dashboard-shell {
+		margin: 0;
+		width: 100%;
+		min-height: 100svh;
+	}
+}
+
+@media (min-width: 1500px) {
+	.dashboard-shell {
+		gap: 1.75rem;
+	}
+}
+
+@media (max-width: 1200px) {
+	.dashboard-shell {
+		gap: 1.125rem;
+	}
+}
+
+@media (max-width: 700px) {
+	.dashboard-shell {
+		padding: var(--space-3);
+	}
+}
+
+@media (max-width: 700px) {
+	.dash-main {
+		border-radius: var(--space-4);
+	}
+}
+
+@media (min-width: 1500px) {
+	.dash-main {
+		padding: 1.375rem;
+	}
+}
+
+@media (max-width: 1200px) {
+	.dash-main {
+		padding: 0.9375rem;
+	}
+}
+
+@media (max-width: 700px) {
+	.dash-main {
+		padding: 0.875rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.dash-main {
+		padding: var(--space-3);
+	}
+}
+
+@media (max-width: 1200px) {
+	.dash-grid {
+		gap: 0.875rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.dash-grid {
+		gap: 0.875rem;
+	}
+}
+
+@media (min-width: 1500px) {
+	.expense-chart {
+		height: 12.1875rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.expense-chart {
+		height: 11.875rem;
+	}
+}
+
+.dashboard-shell a.tile-open {
+	display: none;
+}
+
+.dash-grid {
+	grid-template-columns: repeat(1, minmax(0, 1fr));
+	grid-template-areas: 'balance';
+}
+@media (max-width: 950px) {
+	.dash-grid {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: 'balance';
+	}
+}
+.mobile-theme {
+	display: none;
+}
+@media (max-width: 700px) {
+	.mobile-theme {
+		display: block;
+		margin-left: auto;
+	}
+}
