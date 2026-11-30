@@ -5,6 +5,7 @@ import { DashboardHeader } from './features/dashboard/components/DashboardHeader
 import { createDashboardModel } from './features/dashboard/model/selectors'
 import type { Theme } from './features/dashboard/model/types'
 import { OverviewCard } from './features/dashboard/components/OverviewCard'
+import { MonthlyBudgetCard } from './features/dashboard/components/MonthlyBudgetCard'
 import './features/dashboard/styles/index.css'
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 	const [theme, setTheme] = useState<Theme>('dark')
@@ -29,6 +30,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 				/>
 				<div className='dash-grid'>
 					<OverviewCard data={data} month={month} />
+					<MonthlyBudgetCard data={data} />
 				</div>
 			</main>
 		</div>
