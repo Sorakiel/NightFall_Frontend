@@ -1,10 +1,12 @@
 # NightFall
 
-Frontend на React, TypeScript и Vite.
+NightFall помогает следить за подписками и регулярными расходами. Экран входа содержит формы входа и регистрации с проверкой полей.
+
+Проект использует React, TypeScript и Vite.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Сборка: `npm run build`.
+Команда `npm run build` проверяет типы и собирает приложение.

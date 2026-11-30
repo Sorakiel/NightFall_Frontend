@@ -1,0 +1,153 @@
+.app-shell {
+	--muted: #9898ad;
+	--border: #bfb9ff1a;
+	max-width: 700px;
+	margin: auto;
+	padding: 24px;
+}
+.page-header {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	margin-bottom: 32px;
+}
+.header-caption {
+	color: var(--muted);
+	font-size: 13px;
+}
+.header-meta {
+	display: none;
+}
+.auth-side {
+	padding: 32px;
+	border: 1px solid var(--border);
+	border-radius: 20px;
+	background: #0e0e19;
+}
+.intro h1 {
+	font-size: 36px;
+	margin: 24px 0;
+}
+.intro p {
+	color: var(--muted);
+	line-height: 1.5;
+}
+.mode-switch {
+	display: flex;
+	gap: 8px;
+	padding: 6px;
+	background: #080912;
+	border-radius: 10px;
+	margin: 28px 0;
+}
+.mode-switch button {
+	flex: 1;
+	background: none;
+	border: 0;
+	color: var(--muted);
+	padding: 12px;
+	border-radius: 8px;
+}
+.mode-switch .active {
+	background: #282638;
+	color: #f1f0f8;
+}
+.form-field {
+	margin-bottom: 24px;
+}
+.form-field label {
+	display: block;
+	margin-bottom: 10px;
+}
+.optional {
+	color: var(--muted);
+	font-size: 12px;
+	margin-left: 8px;
+}
+.input-wrap {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: #10101e;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	padding: 12px;
+}
+.input-wrap input {
+	width: 100%;
+	min-width: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	outline: none;
+}
+.input-wrap:focus-within {
+	border-color: #7772ff;
+}
+.input-wrap.has-error {
+	border-color: #e58b98;
+}
+.field-hint {
+	color: var(--muted);
+	font-size: 12px;
+}
+.field-error {
+	color: #e58b98;
+}
+.password-toggle {
+	display: grid;
+	place-items: center;
+	background: none;
+	border: 0;
+	color: var(--muted);
+	padding: 0;
+}
+.remember {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 24px;
+	color: var(--muted);
+}
+.primary-button {
+	width: 100%;
+	border: 0;
+	border-radius: 10px;
+	background: #6b60ed;
+	color: white;
+	padding: 16px;
+	font-weight: 600;
+}
+.auth-bottom {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--muted);
+	margin-top: 32px;
+	font-size: 12px;
+}
+.page-footer {
+	display: flex;
+	justify-content: space-between;
+	gap: 20px;
+	font-size: 11px;
+	color: var(--muted);
+	margin-top: 32px;
+}
+.page-footer > span:last-child {
+	display: none;
+}
+@media (max-width: 540px) {
+	.app-shell {
+		padding: 16px;
+	}
+	.auth-side {
+		padding: 20px;
+	}
+	.intro h1 {
+		font-size: 30px;
+	}
+	.header-caption {
+		display: none;
+	}
+}

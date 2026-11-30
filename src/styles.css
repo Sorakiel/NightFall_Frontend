@@ -1,0 +1,169 @@
+:root {
+	font-family:
+		Inter,
+		-apple-system,
+		BlinkMacSystemFont,
+		'Segoe UI',
+		sans-serif;
+	color: #f1f0f8;
+	background: #080912;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	font-size: 16px;
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-width: 320px;
+}
+
+button,
+input {
+	font: inherit;
+}
+
+button,
+a,
+input {
+	-webkit-tap-highlight-color: transparent;
+}
+
+button {
+	cursor: pointer;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button {
+	color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+	outline: 2px solid #a7a3ff;
+	outline-offset: 4px;
+}
+
+button:disabled {
+	cursor: default;
+}
+
+::selection {
+	background: #6159b8;
+	color: white;
+}
+
+body {
+	background:
+		radial-gradient(ellipse at 92% 10%, #21203938, transparent 42%),
+		radial-gradient(ellipse at 4% 98%, #34305c24, transparent 38%), #080912;
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 24px;
+	letter-spacing: -0.8px;
+	font-weight: 700;
+}
+
+.brand-mark {
+	width: 42px;
+	height: 42px;
+	display: grid;
+	place-items: center;
+	border: 1px solid #9992ff5c;
+	border-radius: 13px;
+	background: linear-gradient(135deg, #827aff, #5149d4);
+	box-shadow: 0 0 25px #6760ed22;
+	color: #fff;
+}
+
+.brand-mark svg {
+	stroke-width: 1.4;
+}
+
+.brand-dot {
+	color: #8f88ff;
+}
+
+.eyebrow {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 1.7px;
+	color: #a6a2c2;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+}
+
+.service-icon {
+	width: 29px;
+	height: 29px;
+	display: grid;
+	place-items: center;
+	border-radius: 8px;
+	flex-shrink: 0;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.spotify {
+	color: #25da8e;
+	background: #17322d;
+}
+
+.netflix {
+	color: #f34865;
+	background: #30151f;
+	font-family: Arial, sans-serif;
+}
+
+.icloud {
+	color: #80b8ff;
+	background: #172439;
+}
+
+@media (max-width: 540px) {
+	.brand {
+		font-size: 22px;
+		gap: 9px;
+	}
+	.brand-mark {
+		width: 36px;
+		height: 36px;
+		border-radius: 11px;
+	}
+	.brand-mark svg {
+		width: 22px;
+		height: 22px;
+	}
+	.eyebrow {
+		font-size: 9px;
+		letter-spacing: 1px;
+	}
+	.service-icon {
+		width: 26px;
+		height: 26px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}
