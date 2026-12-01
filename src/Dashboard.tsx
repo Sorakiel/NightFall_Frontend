@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Payment } from './demoData'
 import { monthLabel, months } from './demoData'
 import { DashboardHeader } from './features/dashboard/components/DashboardHeader'
 import { DetailsPanel } from './features/dashboard/components/DetailsPanel'
 import { HistoryCard } from './features/dashboard/components/HistoryCard'
 import InsightsCarousel from './features/dashboard/components/InsightsCarousel'
 import { MonthlyBudgetCard } from './features/dashboard/components/MonthlyBudgetCard'
+import { PaymentSearch } from './features/dashboard/components/PaymentSearch'
 import { OverviewCard } from './features/dashboard/components/OverviewCard'
 import { Sidebar } from './features/dashboard/components/Sidebar'
 import { TransactionsCard } from './features/dashboard/components/TransactionsCard'
@@ -18,16 +20,20 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 	const [theme, setTheme] = useState<Theme>('dark')
 	const { view, navigate } = useDashboardView()
 	const [month, setMonth] = useState(months.at(-1)!)
-	const [searchRequest, setSearchRequest] = useState(0)
+	const [searchOpen, setSearchOpen] = useState(false)
+	const [selectedPayment, setSelectedPayment] = useState<string>()
 	const heading = useRef<HTMLHeadingElement>(null)
 	useEffect(() => {
 		heading.current?.focus()
 	}, [view])
 	const data = createDashboardModel(month)
-	function openSearch() {
-		if (view !== 'overview' && view !== 'transactions') navigate('transactions')
-		setSearchRequest((request) => request + 1)
+	function selectPayment(payment: Payment) {
+		setMonth(payment.date.slice(0, 7))
+		setSelectedPayment(payment.id)
+		setSearchOpen(false)
+		navigate('transactions')
 	}
+
 	return (
 		<div className={`dashboard-shell view-${view}`} data-theme={theme}>
 			<Sidebar
@@ -42,7 +48,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 					view={view}
 					heading={heading}
 					onMonthChange={setMonth}
-					onSearch={openSearch}
+					onSearch={() => setSearchOpen(true)}
 				/>
 				{view !== 'overview' && (
 					<div className='detail-heading'>
@@ -52,21 +58,36 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 					</div>
 				)}
 				<div className='dash-grid'>
-					<InsightsCarousel key={month} slides={createInsights(data)} />
-					<OverviewCard data={data} month={month} />
-					<MonthlyBudgetCard data={data} />
-					<HistoryCard data={data} month={month} onMonthChange={setMonth} />
-					<TransactionsCard
-						data={data}
-						month={month}
-						view={view}
-						searchRequest={searchRequest}
-					/>
+					{view === 'overview' && (
+						<InsightsCarousel key={month} slides={createInsights(data)} />
+					)}
+					{(view === 'overview' || view === 'balance') && (
+						<OverviewCard data={data} month={month} />
+					)}
+					{(view === 'overview' || view === 'expense') && (
+						<MonthlyBudgetCard data={data} />
+					)}
+					{(view === 'overview' || view === 'history') && (
+						<HistoryCard data={data} month={month} onMonthChange={setMonth} />
+					)}
+					{(view === 'overview' || view === 'transactions') && (
+						<TransactionsCard
+							key={`${month}-${view}-${selectedPayment ?? ''}`}
+							data={data}
+							selectedPayment={selectedPayment}
+						/>
+					)}
 				</div>
 				{view !== 'overview' && view !== 'transactions' && (
 					<DetailsPanel data={data} view={view} onMonthChange={setMonth} />
 				)}
 			</main>
+			{searchOpen && (
+				<PaymentSearch
+					onClose={() => setSearchOpen(false)}
+					onSelect={selectPayment}
+				/>
+			)}
 		</div>
 	)
 }
