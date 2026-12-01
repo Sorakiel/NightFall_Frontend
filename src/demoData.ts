@@ -126,12 +126,6 @@ export function monthLabel(month: string, short = false) {
 	return label.charAt(0).toUpperCase() + label.slice(1).replace(' г.', '')
 }
 
-export const shortDate = (date: string) =>
-	new Intl.DateTimeFormat('ru-RU', {
-		day: 'numeric',
-		month: 'short',
-	}).format(new Date(`${date}T12:00:00`))
-
 export const fullDate = (date: string) =>
 	new Intl.DateTimeFormat('ru-RU', {
 		day: 'numeric',

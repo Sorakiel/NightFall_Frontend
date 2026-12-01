@@ -1,10 +1,4 @@
-import {
-	currency,
-	fullDate,
-	monthLabel,
-	months,
-	payments,
-} from '../../../demoData'
+import { currency, fullDate, monthLabel, months } from '../../../demoData'
 
 import type { DashboardModel } from '../model/selectors'
 import type { View } from '../model/types'
@@ -17,7 +11,15 @@ export function DetailsPanel({
 	view: View
 	onMonthChange: (month: string) => void
 }) {
-	const { current, total, paid, upcoming, monthlyTotals, categories } = data
+	const {
+		current,
+		total,
+		paid,
+		upcoming,
+		monthlyTotals,
+		monthlyPlans,
+		categoryTotals,
+	} = data
 	return (
 		<section
 			className='detail-data dash-card'
@@ -41,22 +43,19 @@ export function DetailsPanel({
 				<>
 					<h3>Расходы по категориям</h3>
 					<div className='detail-rows'>
-						{categories.map((category) => {
-							const items = current.filter(
-								(payment) => payment.category === category,
-							)
-							return (
-								<div key={category}>
-									<strong>{category}</strong>
-									<span>{items.length} платежа</span>
-									<strong>
-										{currency(
-											items.reduce((sum, payment) => sum + payment.amount, 0),
-										)}
-									</strong>
-								</div>
-							)
-						})}
+						{categoryTotals.map(({ category, amount }) => (
+							<div key={category}>
+								<strong>{category}</strong>
+								<span>
+									{
+										current.filter((payment) => payment.category === category)
+											.length
+									}{' '}
+									платежей
+								</span>
+								<strong>{currency(amount)}</strong>
+							</div>
+						))}
 					</div>
 				</>
 			)}
@@ -97,14 +96,7 @@ export function DetailsPanel({
 								>
 									{monthLabel(item)}
 								</a>
-								<span>
-									План:{' '}
-									{currency(
-										payments
-											.filter((payment) => payment.date.startsWith(item))
-											.reduce((sum, payment) => sum + payment.amount, 0),
-									)}
-								</span>
+								<span>План: {currency(monthlyPlans[index])}</span>
 								<strong>Оплачено: {currency(monthlyTotals[index])}</strong>
 							</div>
 						))}
