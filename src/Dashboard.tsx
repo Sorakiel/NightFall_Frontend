@@ -7,11 +7,12 @@ import type { Theme } from './features/dashboard/model/types'
 import { OverviewCard } from './features/dashboard/components/OverviewCard'
 import { MonthlyBudgetCard } from './features/dashboard/components/MonthlyBudgetCard'
 import { HistoryCard } from './features/dashboard/components/HistoryCard'
+import { TransactionsCard } from './features/dashboard/components/TransactionsCard'
 import './features/dashboard/styles/index.css'
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 	const [theme, setTheme] = useState<Theme>('dark')
 	const [month, setMonth] = useState(months.at(-1)!)
-
+	const [searchRequest, setSearchRequest] = useState(0)
 	const heading = useRef<HTMLHeadingElement>(null)
 	const data = createDashboardModel(month)
 	return (
@@ -28,11 +29,18 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 					view='overview'
 					heading={heading}
 					onMonthChange={setMonth}
+					onSearch={() => setSearchRequest((value) => value + 1)}
 				/>
 				<div className='dash-grid'>
 					<OverviewCard data={data} month={month} />
 					<MonthlyBudgetCard data={data} />
 					<HistoryCard data={data} month={month} onMonthChange={setMonth} />
+					<TransactionsCard
+						data={data}
+						month={month}
+						view='overview'
+						searchRequest={searchRequest}
+					/>
 				</div>
 			</main>
 		</div>

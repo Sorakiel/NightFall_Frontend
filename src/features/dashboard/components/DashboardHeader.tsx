@@ -8,11 +8,13 @@ export function DashboardHeader({
 	view,
 	heading,
 	onMonthChange,
+	onSearch,
 }: {
 	month: string
 	view: View
 	heading: RefObject<HTMLHeadingElement | null>
 	onMonthChange: (month: string) => void
+	onSearch: () => void
 }) {
 	return (
 		<header className='dash-header'>
@@ -38,6 +40,9 @@ export function DashboardHeader({
 			</label>
 			<div className='dash-header-actions'>
 				<span className='demo-chip'>Пример данных</span>
+				<button className='dashboard-search-button' onClick={onSearch}>
+					<Icon name='search' size={16} /> Найти платёж
+				</button>
 			</div>
 		</header>
 	)
