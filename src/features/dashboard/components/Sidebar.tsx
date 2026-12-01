@@ -46,6 +46,18 @@ export function Sidebar({
 				<span className='nav-future'>
 					<Icon name='subscriptions' /> Подписки <small>скоро</small>
 				</span>
+				<a
+					href='#dashboard/transactions'
+					aria-current={view === 'transactions' ? 'page' : undefined}
+				>
+					<Icon name='transfer' /> Платежи
+				</a>
+				<a
+					href='#dashboard/history'
+					aria-current={view === 'history' ? 'page' : undefined}
+				>
+					<Icon name='statistics' /> По месяцам
+				</a>
 			</nav>
 			<div className='sidebar-note'>
 				<Icon name='spark' size={22} />

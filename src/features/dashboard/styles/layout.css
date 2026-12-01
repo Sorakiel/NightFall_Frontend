@@ -254,8 +254,3 @@ body:has(.dashboard-shell) {
 		height: 11.875rem;
 	}
 }
-
-.dashboard-shell a.tile-open,
-.insight-open {
-	display: none;
-}
