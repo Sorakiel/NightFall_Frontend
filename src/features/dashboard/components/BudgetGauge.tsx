@@ -1,15 +1,45 @@
+import { useId } from 'react'
 import { currency } from '../../../demoData'
+
+function ringSegment(start: number, end: number) {
+	const outer = 145.5
+	const inner = 114.5
+	const corner = Math.min(2, ((end - start) * inner) / 4)
+	const point = (radius: number, angle: number) =>
+		`${160 - radius * Math.cos(angle)} ${154 - radius * Math.sin(angle)}`
+	const outerStart = start + corner / outer
+	const outerEnd = end - corner / outer
+	const innerStart = start + corner / inner
+	const innerEnd = end - corner / inner
+
+	// Короткие кривые на стыках скругляют углы, не превращая торцы в полукруги.
+	return `M ${point(outer, outerStart)}
+		A ${outer} ${outer} 0 0 1 ${point(outer, outerEnd)}
+		Q ${point(outer, end)} ${point(outer - corner, end)}
+		L ${point(inner + corner, end)}
+		Q ${point(inner, end)} ${point(inner, innerEnd)}
+		A ${inner} ${inner} 0 0 0 ${point(inner, innerStart)}
+		Q ${point(inner, start)} ${point(inner + corner, start)}
+		L ${point(outer - corner, start)}
+		Q ${point(outer, start)} ${point(outer, outerStart)} Z`
+}
+
 export function BudgetGauge({
 	paid,
 	total,
 	percent,
-	arcGap,
 }: {
 	paid: number
 	total: number
 	percent: number
-	arcGap: number
 }) {
+	const id = useId()
+	const angle = (Math.PI * percent) / 100
+	const gap = Math.min(0.012, angle / 2, (Math.PI - angle) / 2)
+	const progress = percent > 0 ? ringSegment(0, angle - gap) : undefined
+	const remainder =
+		percent < 100 ? ringSegment(angle + gap, Math.PI) : undefined
+
 	return (
 		<svg
 			viewBox='0 0 320 180'
@@ -17,18 +47,11 @@ export function BudgetGauge({
 			aria-label={`Оплачено ${percent}%: ${currency(paid)} из ${currency(total)}`}
 		>
 			<defs>
-				<filter
-					id='expense-aura'
-					filterUnits='userSpaceOnUse'
-					x='-20'
-					y='-30'
-					width='360'
-					height='240'
-				>
+				<filter id={`${id}-aura`} x='-25%' y='-40%' width='150%' height='180%'>
 					<feGaussianBlur stdDeviation='9' />
 				</filter>
 				<linearGradient
-					id='expense-gradient'
+					id={`${id}-progress`}
 					gradientUnits='userSpaceOnUse'
 					x1='160'
 					y1='24'
@@ -40,7 +63,7 @@ export function BudgetGauge({
 					<stop offset='1' stopColor='var(--gauge-progress-tail)' />
 				</linearGradient>
 				<linearGradient
-					id='expense-remainder'
+					id={`${id}-remainder`}
 					gradientUnits='userSpaceOnUse'
 					x1='160'
 					y1='24'
@@ -52,29 +75,36 @@ export function BudgetGauge({
 					<stop offset='1' stopColor='var(--gauge-remainder-tail)' />
 				</linearGradient>
 			</defs>
-			<path
-				className='expense-track'
-				d='M30 154a130 130 0 0 1 260 0'
-				pathLength='100'
-				strokeDasharray={`${percent === 0 ? 100 : Math.max(0, 100 - percent - arcGap)} 100`}
-				strokeDashoffset={percent === 0 ? 0 : -(percent + arcGap)}
-				style={{ opacity: percent === 100 ? 0 : 1 }}
-			/>
-			<path
-				className='expense-aura'
-				d='M30 154a130 130 0 0 1 260 0'
-				pathLength='100'
-				strokeDasharray={`${percent === 100 ? 100 : Math.max(0, percent - arcGap)} 100`}
-				style={{ opacity: percent === 0 ? 0 : undefined }}
-				filter='url(#expense-aura)'
-			/>
-			<path
-				className='expense-progress'
-				d='M30 154a130 130 0 0 1 260 0'
-				pathLength='100'
-				strokeDasharray={`${percent === 100 ? 100 : Math.max(0, percent - arcGap)} 100`}
-				style={{ opacity: percent === 0 ? 0 : 1 }}
-			/>
+			{remainder && (
+				<>
+					<path
+						className='expense-aura expense-remainder-aura'
+						d={remainder}
+						fill={`url(#${id}-remainder)`}
+						filter={`url(#${id}-aura)`}
+					/>
+					<path
+						className='expense-track'
+						d={remainder}
+						fill={`url(#${id}-remainder)`}
+					/>
+				</>
+			)}
+			{progress && (
+				<>
+					<path
+						className='expense-aura'
+						d={progress}
+						fill='var(--accent)'
+						filter={`url(#${id}-aura)`}
+					/>
+					<path
+						className='expense-progress'
+						d={progress}
+						fill={`url(#${id}-progress)`}
+					/>
+				</>
+			)}
 		</svg>
 	)
 }

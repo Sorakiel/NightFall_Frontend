@@ -4,7 +4,7 @@ import type { DashboardModel } from '../model/selectors'
 import { BudgetGauge } from './BudgetGauge'
 import { OpenTile } from './OpenTile'
 export function MonthlyBudgetCard({ data }: { data: DashboardModel }) {
-	const { paid, total, percent, arcGap } = data
+	const { paid, total, percent } = data
 	return (
 		<section
 			className='dash-card expense-card'
@@ -19,12 +19,7 @@ export function MonthlyBudgetCard({ data }: { data: DashboardModel }) {
 				<span>из {currency(total)}</span>
 			</div>
 			<div className='expense-gauge'>
-				<BudgetGauge
-					paid={paid}
-					total={total}
-					percent={percent}
-					arcGap={arcGap}
-				/>
+				<BudgetGauge paid={paid} total={total} percent={percent} />
 				<div className='expense-number'>
 					<span>Оплачено</span>
 					<strong>{percent}%</strong>

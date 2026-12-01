@@ -15,8 +15,6 @@ export function TrendChart({
 	const id = useId().replace(/:/g, '')
 	const fillId = `${id}-fill`
 	const glowId = `${id}-glow`
-	const edgeId = `${id}-edge`
-	const maskId = `${id}-mask`
 
 	function inspectPoint(event: PointerEvent<SVGSVGElement>) {
 		const matrix = event.currentTarget.getScreenCTM()
@@ -80,23 +78,11 @@ export function TrendChart({
 						/>
 						<stop offset='1' stopColor='var(--chart-fill)' stopOpacity='0' />
 					</linearGradient>
-					<linearGradient id={edgeId}>
-						<stop stopColor='white' stopOpacity='0' />
-						<stop offset='.025' stopColor='white' stopOpacity='.56' />
-						<stop offset='.325' stopColor='white' stopOpacity='.56' />
-						<stop offset='.35' stopColor='white' />
-						<stop offset='.975' stopColor='white' />
-						<stop offset='1' stopColor='white' stopOpacity='0' />
-					</linearGradient>
-					<mask id={maskId}>
-						<rect width='264' height='110' fill={`url(#${edgeId})`} />
-					</mask>
 				</defs>
 				<path
 					className='trend-underlight'
 					d={`${trendPath} L 252 108 L 12 108 Z`}
 					fill={`url(#${fillId})`}
-					mask={`url(#${maskId})`}
 				/>
 				<path
 					className='trend-glow'

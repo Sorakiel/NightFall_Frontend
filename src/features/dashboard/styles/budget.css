@@ -29,21 +29,6 @@
 	overflow: visible;
 }
 
-.expense-track {
-	fill: none;
-	stroke: url(#expense-remainder);
-	stroke-width: 31px;
-	stroke-linecap: butt;
-}
-
-.expense-progress {
-	fill: none;
-	stroke: url(#expense-gradient);
-	stroke-width: 31px;
-	stroke-linecap: butt;
-	filter: none;
-}
-
 .expense-number {
 	position: absolute;
 	left: 0;
@@ -88,12 +73,6 @@
 	background: var(--text-disabled);
 }
 
-.view-balance .expense-card,
-.view-history .expense-card,
-.view-transactions .expense-card {
-	display: none;
-}
-
 .dashboard-shell:not(.view-overview) .expense-gauge {
 	max-width: 430px;
 }
@@ -108,15 +87,16 @@
 }
 
 .expense-aura {
-	fill: none;
-	stroke: var(--accent);
-	stroke-width: 35px;
 	opacity: var(--glow-opacity);
+}
+
+.expense-remainder-aura {
+	opacity: calc(var(--glow-opacity) * 0.6);
 }
 
 @media (max-width: 1200px) {
 	.gauge-total {
-		font-size: var(--space-5);
+		font-size: 1.25rem;
 	}
 }
 
