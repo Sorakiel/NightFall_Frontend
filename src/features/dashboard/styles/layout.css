@@ -255,26 +255,7 @@ body:has(.dashboard-shell) {
 	}
 }
 
-.dashboard-shell a.tile-open {
+.dashboard-shell a.tile-open,
+.insight-open {
 	display: none;
-}
-
-.dash-grid {
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	grid-template-areas: 'balance expense history transactions';
-}
-@media (max-width: 950px) {
-	.dash-grid {
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'balance' 'expense' 'history' 'transactions';
-	}
-}
-.mobile-theme {
-	display: none;
-}
-@media (max-width: 700px) {
-	.mobile-theme {
-		display: block;
-		margin-left: auto;
-	}
 }

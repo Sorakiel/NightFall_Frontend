@@ -8,6 +8,8 @@ import { OverviewCard } from './features/dashboard/components/OverviewCard'
 import { MonthlyBudgetCard } from './features/dashboard/components/MonthlyBudgetCard'
 import { HistoryCard } from './features/dashboard/components/HistoryCard'
 import { TransactionsCard } from './features/dashboard/components/TransactionsCard'
+import InsightsCarousel from './features/dashboard/components/InsightsCarousel'
+import { createInsights } from './features/dashboard/model/insights'
 import './features/dashboard/styles/index.css'
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 	const [theme, setTheme] = useState<Theme>('dark')
@@ -32,6 +34,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 					onSearch={() => setSearchRequest((value) => value + 1)}
 				/>
 				<div className='dash-grid'>
+					<InsightsCarousel key={month} slides={createInsights(data)} />
 					<OverviewCard data={data} month={month} />
 					<MonthlyBudgetCard data={data} />
 					<HistoryCard data={data} month={month} onMonthChange={setMonth} />
