@@ -18,30 +18,15 @@ export function HistoryCard({
 			aria-labelledby='history-heading'
 		>
 			<div className='card-heading'>
-				<h2 id='history-heading'>Расходы по месяцам</h2>
-				<div className='card-actions'>
-					<span className='period-chip'>6 месяцев</span>
-					<OpenTile view='history' />
-				</div>
+				<h2 id='history-heading'>Траты</h2>
+				<OpenTile view='history' />
 			</div>
 			<div className='history-summary'>
 				<strong>{currency(paid)}</strong>
 				<span>{monthLabel(month)}</span>
 			</div>
 			<div className='expense-chart'>
-				<div className='chart-axis' aria-hidden='true'>
-					{[1, 0.75, 0.5, 0.25, 0].map((factor) => (
-						<span key={factor}>
-							{((chartMax * factor) / 1000).toLocaleString('ru-RU')} тыс.
-						</span>
-					))}
-				</div>
 				<div className='chart-plot'>
-					<div className='chart-gridlines' aria-hidden='true'>
-						{[0, 1, 2, 3, 4].map((item) => (
-							<i key={item} />
-						))}
-					</div>
 					<div className='monthly-bars'>
 						{months.map((item, index) => (
 							<button
@@ -73,9 +58,6 @@ export function HistoryCard({
 						))}
 					</div>
 				</div>
-			</div>
-			<div className='chart-footnote'>
-				<i /> Расходы <span>Выберите месяц на графике</span>
 			</div>
 		</section>
 	)

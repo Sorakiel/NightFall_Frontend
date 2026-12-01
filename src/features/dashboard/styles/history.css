@@ -1,22 +1,5 @@
-.chart-footnote > i {
-	display: inline-block;
-	flex-shrink: 0;
-	width: 5px;
-	height: 5px;
-	border-radius: 50%;
-	background: var(--accent);
-}
-
 .history-card {
 	grid-area: history;
-}
-
-.period-chip {
-	border-radius: 0.3125rem;
-	padding: 5px 0.375rem;
-	font-size: 0.5625rem;
-	color: var(--text-secondary);
-	background: var(--bg-control);
 }
 
 .history-summary {
@@ -35,15 +18,6 @@
 .history-summary > span {
 	font-size: 0.625rem;
 	color: var(--text-muted);
-}
-
-.chart-axis,
-.chart-gridlines,
-.chart-footnote > span,
-.view-balance .history-card,
-.view-expense .history-card,
-.view-transactions .history-card {
-	display: none;
 }
 
 .chart-plot {
@@ -134,15 +108,6 @@
 	opacity: 1;
 }
 
-.chart-footnote {
-	display: flex;
-	align-items: center;
-	gap: 0.375rem;
-	color: var(--text-muted);
-	font-size: 0.625rem;
-	margin-top: 15px;
-}
-
 .dashboard-shell:not(.view-overview) .bar-label,
 .dashboard-shell:not(.view-overview) .bar-amount {
 	font-size: 0.8125rem;
@@ -150,7 +115,7 @@
 
 @media (max-width: 1200px) {
 	.bar-label {
-		font-size: var(--space-2);
+		font-size: 0.5rem;
 	}
 }
 
@@ -166,8 +131,7 @@
 	}
 
 	.history-summary > span,
-	.bar-label,
-	.chart-footnote {
+	.bar-label {
 		font-size: 0.6875rem;
 	}
 }

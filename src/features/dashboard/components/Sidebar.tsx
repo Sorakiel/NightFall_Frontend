@@ -69,7 +69,6 @@ export function Sidebar({
 			<button className='logout-button' onClick={onLogout}>
 				<Icon name='logout' size={18} /> Выйти
 			</button>
-			<span className='sidebar-copyright'>© 2026 NightFall</span>
 		</aside>
 	)
 }

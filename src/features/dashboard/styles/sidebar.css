@@ -1,4 +1,8 @@
 .dash-sidebar {
+	position: sticky;
+	top: 1.125rem;
+	align-self: flex-start;
+	height: calc(100dvh - 2.25rem);
 	width: 13.625rem;
 	flex-shrink: 0;
 	display: flex;
@@ -7,6 +11,7 @@
 }
 
 .dash-sidebar .brand {
+	flex-shrink: 0;
 	font-size: 1.1875rem;
 	gap: 9px;
 	margin-bottom: 5px;
@@ -31,6 +36,7 @@
 }
 
 .sidebar-greeting {
+	flex-shrink: 0;
 	padding: 0.875rem;
 	background: var(--bg-workspace);
 	border-radius: 0.8125rem;
@@ -72,11 +78,13 @@
 .dash-nav {
 	padding: var(--space-3);
 	background: var(--bg-workspace);
-	border-radius: var(--font-body);
+	border-radius: 0.875rem;
 	display: flex;
 	flex-direction: column;
 	gap: 5px;
-	min-height: 242px;
+	height: 242px;
+	min-height: 0;
+	overflow-y: auto;
 }
 
 .dash-nav a {
@@ -113,6 +121,7 @@
 }
 
 .sidebar-note {
+	flex-shrink: 0;
 	border-radius: 0.8125rem;
 	display: flex;
 	align-items: center;
@@ -122,7 +131,6 @@
 	border: 1px solid var(--border);
 	padding: 15px 13px;
 	color: var(--text-secondary);
-	border-color: var(--border);
 }
 
 .sidebar-note > svg {
@@ -142,6 +150,7 @@
 }
 
 .logout-button {
+	flex-shrink: 0;
 	display: flex;
 	align-items: center;
 	gap: 9px;
@@ -153,11 +162,7 @@
 }
 
 .logout-button:hover {
-	color: var(--text-on-accent);
-}
-
-.sidebar-copyright {
-	display: none;
+	color: var(--text-primary);
 }
 
 .theme-selector {
@@ -198,8 +203,14 @@
 }
 
 .dash-nav a:hover:not([aria-current]) {
-	color: var(--text-on-accent);
+	color: var(--text-primary);
 	background: var(--bg-hover);
+}
+
+@media (max-width: 1200px) {
+	.dash-sidebar {
+		width: 11.5625rem;
+	}
 }
 
 @media (max-width: 950px) {
@@ -214,18 +225,31 @@
 	.sidebar-note p {
 		font-size: 0.5625rem;
 	}
+	.dash-sidebar {
+		width: 10rem;
+	}
+	.dash-sidebar .brand {
+		font-size: 1.125rem;
+	}
 }
 
 @media (max-width: 700px) {
 	.dash-sidebar {
+		top: 0;
+		z-index: 4;
+		height: auto;
+		background: var(--bg-page);
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
 		padding: 0.125rem var(--space-1) var(--space-4);
+		gap: var(--space-3);
+		width: auto;
 	}
 
 	.dash-sidebar .brand {
 		margin: 0;
+		font-size: 1.25rem;
 	}
 
 	.sidebar-greeting,
@@ -237,46 +261,7 @@
 	.logout-button {
 		font-size: 0.6875rem;
 	}
-}
-
-@media (max-width: 700px) {
-	.dash-sidebar {
-		gap: var(--space-3);
-	}
-}
-
-@media (max-width: 1200px) {
-	.dash-sidebar {
-		width: 11.5625rem;
-	}
-}
-
-@media (max-width: 950px) {
-	.dash-sidebar {
-		width: 10rem;
-	}
-}
-
-@media (max-width: 700px) {
-	.dash-sidebar {
-		width: auto;
-	}
-}
-
-@media (max-width: 950px) {
-	.dash-sidebar .brand {
-		font-size: var(--radius-card);
-	}
-}
-
-@media (max-width: 700px) {
-	.dash-sidebar .brand {
-		font-size: var(--space-5);
-	}
-}
-
-@media (max-width: 700px) {
 	.sidebar-greeting strong {
-		font-size: var(--space-5);
+		font-size: 1.25rem;
 	}
 }

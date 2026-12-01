@@ -60,10 +60,6 @@
 	margin-top: 0.375rem;
 }
 
-.dashboard-shell:not(.view-overview) .insight-card {
-	display: none;
-}
-
 .insight-label::before {
 	content: '';
 	pointer-events: none;
@@ -140,7 +136,7 @@
 
 .insight-content h2 {
 	color: var(--text-primary);
-	font-size: var(--space-5);
+	font-size: 1.25rem;
 	line-height: 1.17;
 	letter-spacing: -0.3px;
 	margin: 0;
@@ -176,7 +172,6 @@
 	border: 0;
 	background: var(--bg-control);
 	box-shadow: var(--shadow);
-	border-color: var(--border);
 }
 
 .insight-open:hover {
@@ -207,47 +202,10 @@
 	pointer-events: none;
 }
 
-@media (max-width: 1200px) {
-	.insight-content {
-	}
-}
-
-@media (max-width: 1200px) {
-	.insight-bottom {
-		right: 16px;
-	}
-
-	.insight-content h2 {
-		font-size: var(--radius-card);
-	}
-
-	.insight-content > p {
-		font-size: 0.5625rem;
-	}
-}
-
-@media (max-width: 480px) {
-	.insight-bottom {
-		bottom: 24px;
-	}
-
-	.insight-content h2 {
-		font-size: 1.4375rem;
-	}
-
-	.insight-content > p {
-		font-size: 0.6875rem;
-	}
-
-	.insight-content > strong {
-		font-size: 1.5625rem;
-	}
-}
-
 @keyframes insight-enter {
 	from {
 		opacity: 0;
-		transform: translateX(initial);
+		transform: translateX(var(--slide-offset));
 	}
 
 	to {
@@ -264,7 +222,48 @@
 
 	to {
 		opacity: 0;
-		transform: translateX(calc(initial * -1));
+		transform: translateX(calc(var(--slide-offset) * -1));
+	}
+}
+
+@media (max-width: 1200px) {
+	.insight-bottom {
+		right: 16px;
+		left: var(--space-4);
+	}
+
+	.insight-content h2 {
+		font-size: 1.125rem;
+	}
+
+	.insight-content > p {
+		font-size: 0.5625rem;
+	}
+	.insight-card {
+		padding: var(--space-4);
+		min-height: 17.8125rem;
+	}
+}
+
+@media (max-width: 480px) {
+	.insight-bottom {
+		bottom: 24px;
+		left: var(--space-5);
+	}
+
+	.insight-content h2 {
+		font-size: 1.4375rem;
+	}
+
+	.insight-content > p {
+		font-size: 0.6875rem;
+	}
+
+	.insight-content > strong {
+		font-size: 1.5625rem;
+	}
+	.insight-card {
+		min-height: 18.125rem;
 	}
 }
 
@@ -276,35 +275,5 @@
 
 	.insight-slide-leave {
 		display: none;
-	}
-}
-
-@media (max-width: 1200px) {
-	.insight-card {
-		padding: var(--space-4);
-	}
-}
-
-@media (max-width: 1200px) {
-	.insight-card {
-		min-height: 17.8125rem;
-	}
-}
-
-@media (max-width: 480px) {
-	.insight-card {
-		min-height: 18.125rem;
-	}
-}
-
-@media (max-width: 1200px) {
-	.insight-bottom {
-		left: var(--space-4);
-	}
-}
-
-@media (max-width: 480px) {
-	.insight-bottom {
-		left: var(--space-5);
 	}
 }

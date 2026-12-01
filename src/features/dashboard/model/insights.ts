@@ -14,7 +14,7 @@ export function createInsights(data: DashboardModel): Insight[] {
 	} = data
 	const insights: Insight[] = [
 		{
-			label: 'На очереди',
+			label: 'Ближайшее',
 			title: next?.name ?? 'Все платежи месяца оплачены',
 			detail: next
 				? `${fullDate(next.date)} · ${next.automatic ? 'Автосписание' : 'Оплатить вручную'}`
@@ -25,9 +25,7 @@ export function createInsights(data: DashboardModel): Insight[] {
 		},
 		{
 			label: 'Требует внимания',
-			title: manual.length
-				? 'Не забудьте оплатить вручную'
-				: 'Ручных оплат не осталось',
+			title: manual.length ? 'Требуется оплатить' : 'Ручных оплат не осталось',
 			detail: manual.length
 				? manual.map((payment) => payment.name).join(', ')
 				: 'Все платежи без автосписания уже отмечены',
@@ -39,7 +37,7 @@ export function createInsights(data: DashboardModel): Insight[] {
 		},
 		{
 			label: 'Главная категория',
-			title: `${categoryTotals[0].category} — самая большая статья расходов`,
+			title: `${categoryTotals[0].category} - самая большая статья расходов`,
 			detail: `${Math.round((categoryTotals[0].amount / total) * 100)}% от плана месяца`,
 			value: currency(categoryTotals[0].amount),
 			href: '#dashboard/balance',
@@ -50,7 +48,7 @@ export function createInsights(data: DashboardModel): Insight[] {
 			title:
 				change === null
 					? 'Начало вашей истории расходов'
-					: `План ${change! >= 0 ? 'выше' : 'ниже'} прошлого месяца на ${changePercent}%`,
+					: `План ${change >= 0 ? 'выше' : 'ниже'} прошлого месяца на ${changePercent}%`,
 			detail:
 				change === null
 					? 'Первый месяц в демонстрационной истории'

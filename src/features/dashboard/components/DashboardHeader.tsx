@@ -39,7 +39,6 @@ export function DashboardHeader({
 				<span aria-hidden='true'>⌄</span>
 			</label>
 			<div className='dash-header-actions'>
-				<span className='demo-chip'>Пример данных</span>
 				<button className='dashboard-search-button' onClick={onSearch}>
 					<Icon name='search' size={16} /> Найти платёж
 				</button>
