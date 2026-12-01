@@ -260,13 +260,13 @@ body:has(.dashboard-shell) {
 }
 
 .dash-grid {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	grid-template-areas: 'balance expense';
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-areas: 'balance expense history';
 }
 @media (max-width: 950px) {
 	.dash-grid {
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'balance' 'expense';
+		grid-template-areas: 'balance' 'expense' 'history';
 	}
 }
 .mobile-theme {
