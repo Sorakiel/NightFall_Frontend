@@ -19,11 +19,13 @@ import { viewTitles } from './features/dashboard/model/types'
 import './features/dashboard/styles/index.css'
 export default function Dashboard({
 	onLogout,
+	onDismissNotice,
 	theme,
 	setTheme,
 	payments,
 }: {
 	onLogout: () => void
+	onDismissNotice?: () => void
 	theme: Theme
 	setTheme: (theme: Theme) => void
 	payments: Payment[]
@@ -65,6 +67,7 @@ export default function Dashboard({
 				setTheme={setTheme}
 				view={view}
 				onLogout={onLogout}
+				onDismissNotice={onDismissNotice}
 			/>
 			<main className='dash-main' id='overview'>
 				{view === 'overview' && (

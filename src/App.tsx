@@ -6,8 +6,19 @@ import { LedgerScreen } from './features/ledger/LedgerScreen'
 import { paymentsHref, subscriptionsHref } from './features/ledger/model'
 import { useLedger } from './features/ledger/useLedger'
 
+const noticeStorageKey = 'nightfall-sidebar-notice-dismissed'
+
+function wasNoticeDismissed() {
+	try {
+		return sessionStorage.getItem(noticeStorageKey) === '1'
+	} catch {
+		return false
+	}
+}
+
 export default function App() {
 	const [route, setRoute] = useState(window.location.hash)
+	const [noticeDismissed, setNoticeDismissed] = useState(wasNoticeDismissed)
 	const [theme, setTheme] = useState<Theme>('dark')
 	const { ledger, save, storageError } = useLedger()
 
@@ -22,10 +33,22 @@ export default function App() {
 		window.location.hash = hash
 	}
 
+	function updateNotice(dismissed: boolean) {
+		setNoticeDismissed(dismissed)
+		try {
+			if (dismissed) sessionStorage.setItem(noticeStorageKey, '1')
+			else sessionStorage.removeItem(noticeStorageKey)
+		} catch {
+			// Если хранилище недоступно, скрываем карточку до перезагрузки вкладки.
+		}
+	}
+
 	function onLogout() {
+		updateNotice(false)
 		navigate('')
 	}
 
+	const onDismissNotice = noticeDismissed ? undefined : () => updateNotice(true)
 	const showPayments =
 		route === paymentsHref || route.startsWith(`${paymentsHref}/`)
 	if (route === subscriptionsHref || showPayments) {
@@ -40,6 +63,7 @@ export default function App() {
 				theme={theme}
 				setTheme={setTheme}
 				onLogout={onLogout}
+				onDismissNotice={onDismissNotice}
 			/>
 		)
 	}
@@ -47,6 +71,7 @@ export default function App() {
 		return (
 			<Dashboard
 				onLogout={onLogout}
+				onDismissNotice={onDismissNotice}
 				theme={theme}
 				setTheme={setTheme}
 				payments={ledger.payments}

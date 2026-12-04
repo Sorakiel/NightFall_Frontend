@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Brand, Icon } from '../../../ui'
 import type { Theme, View } from '../model/types'
 import { paymentsHref, subscriptionsHref } from '../../ledger/model'
@@ -7,12 +8,15 @@ export function Sidebar({
 	setTheme,
 	view,
 	onLogout,
+	onDismissNotice,
 }: {
 	theme: Theme
 	setTheme: (theme: Theme) => void
 	view: View | 'subscriptions' | 'ledger-payments'
 	onLogout: () => void
+	onDismissNotice?: () => void
 }) {
+	const logoutButton = useRef<HTMLButtonElement>(null)
 	const inLedger = view === 'subscriptions' || view === 'ledger-payments'
 	const todayLabel = new Intl.DateTimeFormat('ru-RU', {
 		weekday: 'long',
@@ -73,14 +77,27 @@ export function Sidebar({
 					<Icon name='statistics' /> По месяцам
 				</a>
 			</nav>
-			<div className='sidebar-note'>
-				<Icon name='spark' size={22} />
-				<div>
-					<strong>Всё под контролем</strong>
-					<p>Меньше забот о регулярном</p>
+			{onDismissNotice && (
+				<div className='sidebar-note'>
+					<Icon name='spark' size={22} />
+					<div>
+						<strong>Всё под контролем</strong>
+						<p>Меньше забот о регулярном</p>
+					</div>
+					<button
+						type='button'
+						className='sidebar-note-close'
+						aria-label='Скрыть карточку «Всё под контролем»'
+						onClick={() => {
+							onDismissNotice()
+							logoutButton.current?.focus({ preventScroll: true })
+						}}
+					>
+						<Icon name='close' size={14} />
+					</button>
 				</div>
-			</div>
-			<button className='logout-button' onClick={onLogout}>
+			)}
+			<button className='logout-button' ref={logoutButton} onClick={onLogout}>
 				<Icon name='logout' size={18} /> Выйти
 			</button>
 		</aside>

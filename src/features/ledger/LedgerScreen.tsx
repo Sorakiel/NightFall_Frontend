@@ -32,6 +32,7 @@ export function LedgerScreen({
 	theme,
 	setTheme,
 	onLogout,
+	onDismissNotice,
 }: {
 	kind: EntryKind
 	selectedId?: string
@@ -41,6 +42,7 @@ export function LedgerScreen({
 	theme: Theme
 	setTheme: (theme: Theme) => void
 	onLogout: () => void
+	onDismissNotice?: () => void
 }) {
 	const [query, setQuery] = useState('')
 	const subscriptions = kind === 'subscriptions'
@@ -107,6 +109,7 @@ export function LedgerScreen({
 				setTheme={setTheme}
 				view={subscriptions ? 'subscriptions' : 'ledger-payments'}
 				onLogout={onLogout}
+				onDismissNotice={onDismissNotice}
 			/>
 			<main className='dash-main ledger-main'>
 				<header className='ledger-heading'>

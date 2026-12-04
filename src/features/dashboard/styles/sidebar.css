@@ -105,6 +105,7 @@
 }
 
 .sidebar-note {
+	position: relative;
 	flex-shrink: 0;
 	border-radius: 0.8125rem;
 	display: flex;
@@ -113,13 +114,33 @@
 	margin-top: auto;
 	background: var(--notice-background);
 	border: 1px solid var(--border);
-	padding: 15px 13px;
+	padding: 15px 2rem 15px 13px;
 	color: var(--text-secondary);
 }
 
 .sidebar-note > svg {
 	flex-shrink: 0;
 	color: var(--text-secondary);
+}
+
+.sidebar-note-close {
+	position: absolute;
+	top: var(--space-1);
+	right: var(--space-1);
+	display: grid;
+	place-items: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-small);
+	background: transparent;
+	color: var(--text-secondary);
+}
+
+.sidebar-note-close:hover {
+	background: var(--bg-hover);
+	color: var(--text-primary);
 }
 
 .sidebar-note strong {
@@ -147,6 +168,12 @@
 
 .logout-button:hover {
 	color: var(--text-primary);
+}
+
+@media (width > 700px) {
+	.dash-sidebar:not(:has(.sidebar-note)) .logout-button {
+		margin-top: auto;
+	}
 }
 
 .theme-selector {
@@ -199,7 +226,7 @@
 
 @media (max-width: 950px) {
 	.sidebar-note {
-		padding: 13px 0.625rem;
+		padding: 13px 2rem 13px 0.625rem;
 	}
 
 	.sidebar-note strong {
