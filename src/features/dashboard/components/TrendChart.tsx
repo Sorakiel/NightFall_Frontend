@@ -1,6 +1,6 @@
 import type { PointerEvent } from 'react'
 import { useId, useState } from 'react'
-import { currency, monthLabel, months } from '../../../demoData'
+import { currency, monthLabel } from '../../../demoData'
 import type { DashboardModel } from '../model/selectors'
 
 export function TrendChart({
@@ -52,7 +52,7 @@ export function TrendChart({
 					Math.max(
 						0,
 						Math.min(
-							months.length - 1,
+							data.chartMonths.length - 1,
 							(current ?? monthIndex) + (event.key === 'ArrowRight' ? 1 : -1),
 						),
 					),
@@ -103,7 +103,7 @@ export function TrendChart({
 				/>
 				{trendPoints.map((point, index) => (
 					<circle
-						key={months[index]}
+						key={data.chartMonths[index]}
 						className={
 							index === (hovered ?? monthIndex)
 								? 'trend-point selected'
@@ -127,7 +127,7 @@ export function TrendChart({
 				)}
 			</svg>
 			<div aria-hidden='true'>
-				{months.map((item) => (
+				{data.chartMonths.map((item) => (
 					<span key={item} className={item === month ? 'selected' : ''}>
 						{monthLabel(item, true).replace('.', '')}
 					</span>

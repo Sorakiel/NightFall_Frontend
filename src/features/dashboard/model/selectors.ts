@@ -1,17 +1,30 @@
-import { months, payments } from '../../../demoData'
+import { months } from '../../../demoData'
 import type { Payment } from '../../../demoData'
 
 function sumPayments(items: Payment[]) {
 	return items.reduce((sum, payment) => sum + payment.amount, 0)
 }
 
-export function createDashboardModel(month: string) {
+function monthsEndingAt(month: string) {
+	const [year, part] = month.split('-').map(Number)
+	const start = Math.max(12, year * 12 + part - 6)
+	return Array.from({ length: 6 }, (_, index) => {
+		const date = new Date(0)
+		date.setUTCFullYear(0, start + index, 1)
+		return date.toISOString().slice(0, 7)
+	})
+}
+
+export function createDashboardModel(month: string, payments: Payment[]) {
 	const current = payments.filter((payment) => payment.date.startsWith(month))
 	const total = sumPayments(current)
 	const paid = sumPayments(current.filter((payment) => payment.paid))
 	const percent = total ? Math.round((paid / total) * 100) : 0
-	const upcoming = current.filter((payment) => !payment.paid)
-	const monthlySummary = months.map((item) => {
+	const upcoming = current
+		.filter((payment) => !payment.paid)
+		.sort((a, b) => a.date.localeCompare(b.date))
+	const chartMonths = months.includes(month) ? months : monthsEndingAt(month)
+	const monthlySummary = chartMonths.map((item) => {
 		const items = payments.filter((payment) => payment.date.startsWith(item))
 		return {
 			total: sumPayments(items),
@@ -37,9 +50,9 @@ export function createDashboardModel(month: string) {
 		const midpoint = (previous.x + point.x) / 2
 		return `${path} C ${midpoint} ${previous.y}, ${midpoint} ${point.y}, ${point.x} ${point.y}`
 	}, '')
-	const monthIndex = months.indexOf(month)
+	const monthIndex = chartMonths.indexOf(month)
 	const previousTotal = monthlyPlans[monthIndex - 1]
-	const change = monthIndex > 0 ? total - previousTotal : null
+	const change = previousTotal ? total - previousTotal : null
 	const changePercent = previousTotal
 		? Math.abs(((change ?? 0) / previousTotal) * 100).toLocaleString('ru-RU', {
 				maximumFractionDigits: 1,
@@ -47,9 +60,10 @@ export function createDashboardModel(month: string) {
 		: null
 	const categoryAmounts = new Map<string, number>()
 	for (const payment of current) {
+		const category = payment.category || 'Без категории'
 		categoryAmounts.set(
-			payment.category,
-			(categoryAmounts.get(payment.category) ?? 0) + payment.amount,
+			category,
+			(categoryAmounts.get(category) ?? 0) + payment.amount,
 		)
 	}
 	const categoryTotals = [...categoryAmounts]
@@ -62,6 +76,7 @@ export function createDashboardModel(month: string) {
 		paid,
 		percent,
 		upcoming,
+		chartMonths,
 		monthlyTotals,
 		chartMax,
 		monthlyPlans,

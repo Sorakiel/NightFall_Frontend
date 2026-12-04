@@ -1,0 +1,215 @@
+.ledger-modal {
+	width: min(36rem, calc(100% - 1.5rem));
+	max-height: calc(100dvh - 1.5rem);
+	padding: clamp(var(--space-4), 4vw, 1.75rem);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-panel);
+	background: var(--bg-card);
+	color: var(--text-primary);
+	box-shadow: 0 24px 80px #00000055;
+}
+
+.ledger-modal::backdrop {
+	background: #03041388;
+	backdrop-filter: blur(5px);
+}
+
+.ledger-modal h2 {
+	margin: 0;
+	font-size: 1.25rem;
+}
+
+.ledger-form,
+.ledger-editor-fields {
+	display: grid;
+	gap: var(--space-4);
+}
+
+.ledger-form {
+	margin-top: var(--space-5);
+}
+
+.ledger-editor-fields {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.ledger-editor-fields:disabled {
+	filter: blur(2px);
+	opacity: 0.6;
+}
+
+.ledger-form-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-3);
+}
+
+.ledger-field {
+	display: grid;
+	gap: var(--space-1);
+	align-content: start;
+	font-size: var(--font-body);
+	color: var(--text-secondary);
+}
+
+.ledger-field input,
+.ledger-field select {
+	width: 100%;
+	min-width: 0;
+	min-height: 2.5rem;
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-small);
+	background: var(--bg-workspace);
+	color: var(--text-primary);
+	font: inherit;
+}
+
+.ledger-form-row > .ledger-field {
+	grid-template-rows: auto 1fr;
+}
+
+.ledger-form-row > .ledger-field input {
+	align-self: end;
+}
+
+.ledger-period {
+	min-width: 0;
+	padding: var(--space-3);
+	margin: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-small);
+}
+
+.ledger-period legend,
+.ledger-check {
+	font-size: var(--font-body);
+	color: var(--text-secondary);
+}
+
+.ledger-check {
+	display: flex;
+	gap: var(--space-2);
+	align-items: center;
+}
+
+.ledger-check input {
+	accent-color: var(--accent);
+}
+
+.ledger-ai {
+	justify-self: start;
+	background: var(--accent-soft);
+	color: var(--text-accent);
+}
+
+.ledger-error {
+	color: var(--text-primary);
+	border-inline-start: 2px solid #d45d79;
+	padding-inline-start: var(--space-2);
+	font-size: var(--font-body);
+}
+
+.autofill-panel {
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: min(32rem, calc(100% - 2rem));
+	max-height: 65dvh;
+	padding: 0;
+	border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+	border-radius: var(--radius-panel);
+	background:
+		radial-gradient(
+			ellipse at 12% 0%,
+			color-mix(in srgb, var(--accent) 17%, transparent),
+			transparent 70%
+		),
+		color-mix(in srgb, var(--bg-workspace) 67%, transparent);
+	color: var(--text-primary);
+	backdrop-filter: blur(15px);
+	box-shadow: 0 16px 48px #00000066;
+}
+
+.autofill-composer {
+	padding: var(--space-3);
+}
+
+.autofill-composer textarea {
+	display: block;
+	width: 100%;
+	padding: var(--space-1);
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	line-height: 1.5;
+	resize: none;
+}
+
+.autofill-composer textarea::placeholder {
+	color: var(--text-secondary);
+}
+
+.autofill-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding-top: var(--space-2);
+}
+
+.autofill-mark {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	color: var(--text-accent);
+}
+
+.autofill-progress {
+	color: var(--text-secondary);
+	font-size: var(--font-small);
+}
+
+.autofill-actions button {
+	width: 2.125rem;
+	height: 2.125rem;
+	padding: 0;
+	border-radius: 50%;
+}
+
+.autofill-close {
+	margin-left: auto;
+	border-color: transparent;
+	color: var(--text-secondary);
+}
+
+.autofill-panel .ledger-error {
+	margin: 0 var(--space-3) var(--space-3);
+}
+
+.ledger-delete-modal {
+	max-width: 25rem;
+}
+
+.ledger-delete-heading {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+	margin-bottom: var(--space-5);
+}
+
+.ledger-delete-icon {
+	width: 2.75rem;
+	flex-shrink: 0;
+	background: color-mix(in srgb, #a52e4b 20%, transparent);
+	color: color-mix(in srgb, #d45d79 64%, var(--text-primary));
+}
+
+.ledger-delete-name {
+	margin: var(--space-1) 0 0;
+	overflow-wrap: anywhere;
+}

@@ -12,6 +12,7 @@ export function createInsights(data: DashboardModel): Insight[] {
 		monthlyPlans,
 		monthIndex,
 	} = data
+	const leadingCategory = categoryTotals[0]
 	const insights: Insight[] = [
 		{
 			label: 'Ближайшее',
@@ -37,9 +38,13 @@ export function createInsights(data: DashboardModel): Insight[] {
 		},
 		{
 			label: 'Главная категория',
-			title: `${categoryTotals[0].category} - самая большая статья расходов`,
-			detail: `${Math.round((categoryTotals[0].amount / total) * 100)}% от плана месяца`,
-			value: currency(categoryTotals[0].amount),
+			title: leadingCategory
+				? `${leadingCategory.category} - самая большая статья расходов`
+				: 'Расходов пока нет',
+			detail: leadingCategory
+				? `${Math.round((leadingCategory.amount / total) * 100)}% от плана месяца`
+				: 'Главная категория появится после добавления платежей',
+			value: leadingCategory ? currency(leadingCategory.amount) : undefined,
 			href: '#dashboard/balance',
 			linkLabel: 'Открыть расходы по категориям',
 		},

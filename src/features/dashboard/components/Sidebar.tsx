@@ -1,5 +1,6 @@
 import { Brand, Icon } from '../../../ui'
 import type { Theme, View } from '../model/types'
+import { paymentsHref, subscriptionsHref } from '../../ledger/model'
 import { ThemeSelector } from './ThemeSelector'
 export function Sidebar({
 	theme,
@@ -9,9 +10,10 @@ export function Sidebar({
 }: {
 	theme: Theme
 	setTheme: (theme: Theme) => void
-	view: View
+	view: View | 'subscriptions' | 'ledger-payments'
 	onLogout: () => void
 }) {
+	const inLedger = view === 'subscriptions' || view === 'ledger-payments'
 	const todayLabel = new Intl.DateTimeFormat('ru-RU', {
 		weekday: 'long',
 		day: 'numeric',
@@ -20,6 +22,15 @@ export function Sidebar({
 	return (
 		<aside className='dash-sidebar'>
 			<Brand />
+			<a
+				className='mobile-ledger-link'
+				href={inLedger ? '#dashboard' : subscriptionsHref}
+			>
+				<Icon name={inLedger ? 'grid' : 'subscriptions'} size={19} />
+				<span className='sr-only'>
+					{inLedger ? 'Обзор' : 'Подписки и платежи'}
+				</span>
+			</a>
 			<div className='mobile-theme'>
 				<ThemeSelector theme={theme} onChange={setTheme} />
 			</div>
@@ -43,12 +54,15 @@ export function Sidebar({
 				>
 					<Icon name='grid' /> Обзор
 				</a>
-				<span className='nav-future'>
-					<Icon name='subscriptions' /> Подписки <small>скоро</small>
-				</span>
 				<a
-					href='#dashboard/transactions'
-					aria-current={view === 'transactions' ? 'page' : undefined}
+					href={subscriptionsHref}
+					aria-current={view === 'subscriptions' ? 'page' : undefined}
+				>
+					<Icon name='subscriptions' /> Подписки
+				</a>
+				<a
+					href={paymentsHref}
+					aria-current={view === 'ledger-payments' ? 'page' : undefined}
 				>
 					<Icon name='transfer' /> Платежи
 				</a>

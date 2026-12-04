@@ -1,5 +1,7 @@
 export interface Payment {
 	id: string
+	subscriptionId?: string
+	generated?: boolean
 	name: string
 	category: string
 	amount: number
@@ -110,25 +112,31 @@ export const payments: Payment[] = months.flatMap((month, monthIndex) =>
 	})),
 )
 
-export const currency = (amount: number) =>
-	new Intl.NumberFormat('ru-RU', {
-		style: 'currency',
-		currency: 'RUB',
-		maximumFractionDigits: 0,
-	}).format(amount)
+const currencyFormatter = new Intl.NumberFormat('ru-RU', {
+	style: 'currency',
+	currency: 'RUB',
+	minimumFractionDigits: 0,
+	maximumFractionDigits: 2,
+})
+
+const shortMonthFormatter = new Intl.DateTimeFormat('ru-RU', { month: 'short' })
+const monthFormatter = new Intl.DateTimeFormat('ru-RU', {
+	month: 'long',
+	year: 'numeric',
+})
+const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+})
+
+export const currency = (amount: number) => currencyFormatter.format(amount)
 
 export function monthLabel(month: string, short = false) {
 	const date = new Date(`${month}-01T12:00:00`)
-	const label = new Intl.DateTimeFormat('ru-RU', {
-		month: short ? 'short' : 'long',
-		...(!short && { year: 'numeric' }),
-	}).format(date)
+	const label = (short ? shortMonthFormatter : monthFormatter).format(date)
 	return label.charAt(0).toUpperCase() + label.slice(1).replace(' г.', '')
 }
 
 export const fullDate = (date: string) =>
-	new Intl.DateTimeFormat('ru-RU', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-	}).format(new Date(`${date}T12:00:00`))
+	date ? dateFormatter.format(new Date(`${date}T12:00:00`)) : 'Дата не указана'

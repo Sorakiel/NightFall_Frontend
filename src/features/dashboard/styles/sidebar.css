@@ -99,22 +99,6 @@
 	box-shadow: none;
 }
 
-.nav-future {
-	display: flex;
-	align-items: center;
-	gap: 0.625rem;
-	padding: 0.625rem 9px;
-	font-size: 0.8125rem;
-	border-radius: var(--radius-small);
-	color: var(--text-secondary);
-}
-
-.nav-future small {
-	font-size: 0.625rem;
-	color: var(--text-disabled);
-	margin-left: auto;
-}
-
 .dash-nav svg {
 	width: 17px;
 	height: 17px;

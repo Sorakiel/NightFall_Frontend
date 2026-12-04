@@ -1,4 +1,4 @@
-import { currency, monthLabel, months } from '../../../demoData'
+import { currency, monthLabel } from '../../../demoData'
 
 import type { DashboardModel } from '../model/selectors'
 import { OpenTile } from './OpenTile'
@@ -28,7 +28,7 @@ export function HistoryCard({
 			<div className='expense-chart'>
 				<div className='chart-plot'>
 					<div className='monthly-bars'>
-						{months.map((item, index) => (
+						{data.chartMonths.map((item, index) => (
 							<button
 								key={item}
 								className={`monthly-bar ${item === month ? 'selected' : ''}`}

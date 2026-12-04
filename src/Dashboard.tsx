@@ -14,10 +14,20 @@ import { useDashboardView } from './features/dashboard/hooks/useDashboardView'
 import { createInsights } from './features/dashboard/model/insights'
 import { createDashboardModel } from './features/dashboard/model/selectors'
 import type { Theme } from './features/dashboard/model/types'
+import { paymentsHref } from './features/ledger/model'
 import { viewTitles } from './features/dashboard/model/types'
 import './features/dashboard/styles/index.css'
-export default function Dashboard({ onLogout }: { onLogout: () => void }) {
-	const [theme, setTheme] = useState<Theme>('dark')
+export default function Dashboard({
+	onLogout,
+	theme,
+	setTheme,
+	payments,
+}: {
+	onLogout: () => void
+	theme: Theme
+	setTheme: (theme: Theme) => void
+	payments: Payment[]
+}) {
 	const { view, navigate } = useDashboardView()
 	const [month, setMonth] = useState(months.at(-1)!)
 	const [searchOpen, setSearchOpen] = useState(false)
@@ -26,9 +36,23 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 	useEffect(() => {
 		heading.current?.focus()
 	}, [view])
-	const data = createDashboardModel(month)
+	const data = createDashboardModel(month, payments)
+	const availableMonths = [
+		...new Set([
+			...months,
+			...data.chartMonths,
+			...payments
+				.filter((payment) => payment.date)
+				.map((payment) => payment.date.slice(0, 7)),
+		]),
+	].sort()
 	function selectPayment(payment: Payment) {
-		setMonth(payment.date.slice(0, 7))
+		const paymentMonth = payment.date.slice(0, 7)
+		if (!paymentMonth) {
+			window.location.hash = `${paymentsHref}/${payment.id}`
+			return
+		}
+		setMonth(paymentMonth)
 		setSelectedPayment(payment.id)
 		setSearchOpen(false)
 		navigate('transactions')
@@ -43,17 +67,23 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 				onLogout={onLogout}
 			/>
 			<main className='dash-main' id='overview'>
+				{view === 'overview' && (
+					<h1 className='sr-only' ref={heading} tabIndex={-1}>
+						{viewTitles[view]}
+					</h1>
+				)}
 				<DashboardHeader
+					availableMonths={availableMonths}
 					month={month}
-					view={view}
-					heading={heading}
 					onMonthChange={setMonth}
 					onSearch={() => setSearchOpen(true)}
 				/>
 				{view !== 'overview' && (
 					<div className='detail-heading'>
 						<a href='#dashboard'>‹ Назад к обзору</a>
-						<h2>{viewTitles[view]}</h2>
+						<h2 ref={heading} tabIndex={-1}>
+							{viewTitles[view]}
+						</h2>
 						<p>{monthLabel(month)} · подробный просмотр</p>
 					</div>
 				)}
@@ -84,6 +114,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 			</main>
 			{searchOpen && (
 				<PaymentSearch
+					payments={payments}
 					onClose={() => setSearchOpen(false)}
 					onSelect={selectPayment}
 				/>

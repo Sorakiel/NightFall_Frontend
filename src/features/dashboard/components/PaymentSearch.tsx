@@ -1,25 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import { currency, fullDate, payments } from '../../../demoData'
+import { currency, fullDate } from '../../../demoData'
 import type { Payment } from '../../../demoData'
+import { matchesPaymentSearch, normalizeSearch } from '../../../paymentSearch'
 import { Icon } from '../../../ui'
 import { ServiceMark } from './ServiceMark'
 
 export function PaymentSearch({
+	payments,
 	onClose,
 	onSelect,
 }: {
+	payments: Payment[]
 	onClose: () => void
 	onSelect: (payment: Payment) => void
 }) {
 	const dialog = useRef<HTMLDialogElement>(null)
 	const [query, setQuery] = useState('')
-	const search = query.trim().toLocaleLowerCase('ru')
+	const search = normalizeSearch(query)
 	const results = payments
-		.filter((payment) =>
-			`${payment.name} ${payment.category} ${fullDate(payment.date)}`
-				.toLocaleLowerCase('ru')
-				.includes(search),
-		)
+		.filter((payment) => matchesPaymentSearch(payment, search))
 		.sort((a, b) => b.date.localeCompare(a.date))
 
 	useEffect(() => {

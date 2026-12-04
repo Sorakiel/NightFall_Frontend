@@ -23,8 +23,15 @@ export function Icon({
 		| 'subscriptions'
 		| 'statistics'
 		| 'filter'
+		| 'sort'
 		| 'transfer'
 		| 'tag'
+		| 'clock'
+		| 'trash'
+		| 'pencil'
+		| 'close'
+		| 'arrow-up'
+		| 'chevron-left'
 	size?: number
 }) {
 	const paths: Record<typeof name, ReactNode> = {
@@ -64,6 +71,19 @@ export function Icon({
 			</>
 		),
 		check: <path d='m5 12 4 4L19 6' />,
+		clock: (
+			<>
+				<circle cx='12' cy='12' r='8.5' />
+				<path d='M12 7.5v5l3 2' />
+			</>
+		),
+		trash: <path d='M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5' />,
+		pencil: (
+			<path d='m14.5 6.5 3 3M5 19l4-1 10-10a2.12 2.12 0 0 0-3-3L6 15l-1 4Z' />
+		),
+		close: <path d='m6 6 12 12M18 6 6 18' />,
+		'arrow-up': <path d='M12 19V5m-6 6 6-6 6 6' />,
+		'chevron-left': <path d='m14 7-5 5 5 5' />,
 		spark: (
 			<>
 				<path d='m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z' />
@@ -84,6 +104,7 @@ export function Icon({
 			</>
 		),
 		plus: <path d='M12 5v14M5 12h14' />,
+		sort: <path d='M9 10v10m-4-4 4 4 4-4m2-2V4m-4 4 4-4 4 4' />,
 		filter: <path d='M4 6h16M7 12h10m-7 6h4' />,
 		transfer: (
 			<>
