@@ -74,7 +74,7 @@ export function Sidebar({
 					href='#dashboard/history'
 					aria-current={view === 'history' ? 'page' : undefined}
 				>
-					<Icon name='statistics' /> По месяцам
+					<Icon name='statistics' /> Статистика
 				</a>
 			</nav>
 			{onDismissNotice && (

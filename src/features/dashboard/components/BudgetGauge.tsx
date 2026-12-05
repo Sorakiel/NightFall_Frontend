@@ -4,7 +4,7 @@ import { currency } from '../../../demoData'
 function ringSegment(start: number, end: number) {
 	const outer = 145.5
 	const inner = 114.5
-	const corner = Math.min(2, ((end - start) * inner) / 4)
+	const corner = Math.min(5, ((end - start) * inner) / 4)
 	const point = (radius: number, angle: number) =>
 		`${160 - radius * Math.cos(angle)} ${154 - radius * Math.sin(angle)}`
 	const outerStart = start + corner / outer

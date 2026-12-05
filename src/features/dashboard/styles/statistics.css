@@ -1,0 +1,229 @@
+.statistics,
+.statistics-categories {
+	display: grid;
+	gap: var(--space-5);
+}
+
+.statistics-metrics,
+.statistics-breakdown {
+	display: grid;
+	gap: var(--space-5);
+}
+
+.statistics-metrics {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	margin: 0;
+}
+
+.statistics-metrics dt,
+.statistics-metric-detail,
+.statistics-note,
+.statistics-attention li div span {
+	color: var(--text-muted);
+	font-size: var(--font-small);
+}
+
+.statistics-metrics dd {
+	margin: var(--space-2) 0 0;
+}
+
+.statistics-metrics dd:first-of-type {
+	font-size: var(--font-metric);
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.statistics-breakdown {
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	align-items: start;
+}
+
+.statistics-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+	margin-top: var(--space-3);
+	color: var(--text-secondary);
+	font-size: var(--font-small);
+}
+
+.statistics-legend span {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.statistics-legend span::before {
+	content: '';
+	width: var(--space-2);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--accent);
+}
+
+.statistics-legend span:last-child::before {
+	background: var(--bg-hover);
+}
+
+.statistics-columns {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: var(--space-2);
+	margin-top: var(--space-5);
+}
+
+.statistics-column {
+	display: grid;
+	gap: var(--space-2);
+	min-width: 0;
+	border: 0;
+	border-radius: var(--radius-small);
+	padding: 0;
+	background: none;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: var(--font-small);
+}
+
+.statistics-column-plot {
+	display: flex;
+	justify-content: center;
+	align-items: end;
+	height: 10rem;
+	border-bottom: 1px solid var(--border);
+	background: repeating-linear-gradient(
+		to top,
+		transparent 0 calc(25% - 1px),
+		var(--border) calc(25% - 1px) 25%
+	);
+}
+
+.statistics-column-plan {
+	display: flex;
+	align-items: end;
+	width: 70%;
+	max-width: 3.25rem;
+	overflow: hidden;
+	border-radius: var(--radius-small) var(--radius-small) 0 0;
+	background: var(--bg-hover);
+}
+
+.statistics-column-plan > span {
+	width: 100%;
+	background: var(--accent);
+}
+
+.statistics-column-label {
+	justify-self: center;
+	padding: var(--space-1);
+	border-radius: var(--radius-small);
+}
+
+.statistics-column:hover .statistics-column-label,
+.statistics-column[aria-pressed='true'] .statistics-column-label {
+	background: var(--accent-soft);
+	color: var(--text-primary);
+}
+
+.statistics-categories,
+.statistics-attention {
+	padding: 0;
+	list-style: none;
+}
+
+.statistics-categories {
+	margin: var(--space-5) 0 0;
+}
+
+.statistics-category-heading,
+.statistics-category-share {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	font-size: var(--font-body);
+}
+
+.statistics-category-heading > span,
+.statistics-attention li div {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.statistics-category-heading > strong,
+.statistics-attention li > strong {
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+.statistics-category-share {
+	margin-top: var(--space-1);
+	color: var(--text-muted);
+	font-size: var(--font-small);
+}
+
+.statistics-category-share > div {
+	flex: 1;
+	height: var(--space-2);
+	overflow: hidden;
+	border-radius: var(--radius-small);
+	background: var(--bg-control);
+}
+
+.statistics-category-share > div > span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--accent);
+}
+
+.statistics-note {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	margin: var(--space-2) 0 0;
+}
+
+.statistics-attention {
+	margin: var(--space-4) 0 0;
+}
+
+.statistics-attention li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-3);
+	border-top: 1px solid var(--border);
+	padding: var(--space-3) 0;
+	font-size: var(--font-body);
+}
+
+.statistics-attention li:last-child {
+	padding-bottom: 0;
+}
+
+.statistics-attention li > svg {
+	color: var(--text-accent);
+}
+
+.statistics-attention li[data-overdue] > svg {
+	color: var(--warning);
+}
+
+.statistics-attention li div {
+	display: grid;
+	gap: var(--space-1);
+}
+
+@media (max-width: 1000px) {
+	.statistics-breakdown {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 600px) {
+	.statistics-metrics {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+	}
+}

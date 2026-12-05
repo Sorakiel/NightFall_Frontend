@@ -104,12 +104,6 @@ body:has(.dashboard-shell) {
 	display: block;
 }
 
-.dashboard-shell:not(.view-overview) .expense-chart {
-	height: 300px;
-	max-width: 850px;
-	margin: 1.875rem auto;
-}
-
 @media (min-width: 1500px) {
 	.dashboard-shell {
 		gap: 1.75rem;

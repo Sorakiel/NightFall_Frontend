@@ -9,6 +9,7 @@ import { MonthlyBudgetCard } from './features/dashboard/components/MonthlyBudget
 import { PaymentSearch } from './features/dashboard/components/PaymentSearch'
 import { OverviewCard } from './features/dashboard/components/OverviewCard'
 import { Sidebar } from './features/dashboard/components/Sidebar'
+import { StatisticsScreen } from './features/dashboard/components/StatisticsScreen'
 import { TransactionsCard } from './features/dashboard/components/TransactionsCard'
 import { useDashboardView } from './features/dashboard/hooks/useDashboardView'
 import { createInsights } from './features/dashboard/model/insights'
@@ -84,35 +85,47 @@ export default function Dashboard({
 				{view !== 'overview' && (
 					<div className='detail-heading'>
 						<a href='#dashboard'>‹ Назад к обзору</a>
-						<h2 ref={heading} tabIndex={-1}>
+						<h1 ref={heading} tabIndex={-1}>
 							{viewTitles[view]}
-						</h2>
-						<p>{monthLabel(month)} · подробный просмотр</p>
+						</h1>
+						<p>
+							{monthLabel(month)}
+							{view !== 'history' && ' · подробный просмотр'}
+						</p>
 					</div>
 				)}
-				<div className='dash-grid'>
-					{view === 'overview' && (
-						<InsightsCarousel key={month} slides={createInsights(data)} />
-					)}
-					{(view === 'overview' || view === 'balance') && (
-						<OverviewCard data={data} month={month} />
-					)}
-					{(view === 'overview' || view === 'expense') && (
-						<MonthlyBudgetCard data={data} />
-					)}
-					{(view === 'overview' || view === 'history') && (
-						<HistoryCard data={data} month={month} onMonthChange={setMonth} />
-					)}
-					{(view === 'overview' || view === 'transactions') && (
-						<TransactionsCard
-							key={`${month}-${view}-${selectedPayment ?? ''}`}
-							data={data}
-							selectedPayment={selectedPayment}
-						/>
-					)}
-				</div>
-				{view !== 'overview' && view !== 'transactions' && (
-					<DetailsPanel data={data} view={view} onMonthChange={setMonth} />
+				{view === 'history' ? (
+					<StatisticsScreen
+						data={data}
+						month={month}
+						payments={payments}
+						onMonthChange={setMonth}
+					/>
+				) : (
+					<div className='dash-grid'>
+						{view === 'overview' && (
+							<InsightsCarousel key={month} slides={createInsights(data)} />
+						)}
+						{(view === 'overview' || view === 'balance') && (
+							<OverviewCard data={data} month={month} />
+						)}
+						{(view === 'overview' || view === 'expense') && (
+							<MonthlyBudgetCard data={data} />
+						)}
+						{view === 'overview' && (
+							<HistoryCard data={data} month={month} onMonthChange={setMonth} />
+						)}
+						{(view === 'overview' || view === 'transactions') && (
+							<TransactionsCard
+								key={`${month}-${view}-${selectedPayment ?? ''}`}
+								data={data}
+								selectedPayment={selectedPayment}
+							/>
+						)}
+					</div>
+				)}
+				{(view === 'balance' || view === 'expense') && (
+					<DetailsPanel data={data} view={view} />
 				)}
 			</main>
 			{searchOpen && (

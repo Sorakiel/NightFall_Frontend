@@ -108,11 +108,6 @@
 	opacity: 1;
 }
 
-.dashboard-shell:not(.view-overview) .bar-label,
-.dashboard-shell:not(.view-overview) .bar-amount {
-	font-size: 0.8125rem;
-}
-
 @media (max-width: 1200px) {
 	.bar-label {
 		font-size: 0.5rem;

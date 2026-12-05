@@ -1,25 +1,14 @@
-import { currency, fullDate, monthLabel, months } from '../../../demoData'
+import { currency, fullDate } from '../../../demoData'
 
 import type { DashboardModel } from '../model/selectors'
-import type { View } from '../model/types'
 export function DetailsPanel({
 	data,
 	view,
-	onMonthChange,
 }: {
 	data: DashboardModel
-	view: View
-	onMonthChange: (month: string) => void
+	view: 'balance' | 'expense'
 }) {
-	const {
-		current,
-		total,
-		paid,
-		upcoming,
-		monthlyTotals,
-		monthlyPlans,
-		categoryTotals,
-	} = data
+	const { current, total, paid, upcoming, categoryTotals } = data
 	return (
 		<section
 			className='detail-data dash-card'
@@ -48,8 +37,10 @@ export function DetailsPanel({
 								<strong>{category}</strong>
 								<span>
 									{
-										current.filter((payment) => payment.category === category)
-											.length
+										current.filter(
+											(payment) =>
+												(payment.category || 'Без категории') === category,
+										).length
 									}{' '}
 									платежей
 								</span>
@@ -77,27 +68,6 @@ export function DetailsPanel({
 											: 'Ручная оплата'}
 								</span>
 								<strong>{currency(payment.amount)}</strong>
-							</div>
-						))}
-					</div>
-				</>
-			)}
-			{view === 'history' && (
-				<>
-					<h3>Сводка за шесть месяцев</h3>
-					<div className='detail-rows'>
-						{months.map((item, index) => (
-							<div key={item}>
-								<a
-									href='#dashboard/history'
-									onClick={() => {
-										onMonthChange(item)
-									}}
-								>
-									{monthLabel(item)}
-								</a>
-								<span>План: {currency(monthlyPlans[index])}</span>
-								<strong>Оплачено: {currency(monthlyTotals[index])}</strong>
 							</div>
 						))}
 					</div>
