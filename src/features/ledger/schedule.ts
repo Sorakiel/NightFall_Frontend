@@ -57,12 +57,18 @@ export function fillScheduledPayments(
 	ledger: Ledger,
 	today = todayDate(),
 ): Ledger {
-	const payments = [...ledger.payments]
+	let changed = false
+	const payments = ledger.payments.map((payment) => {
+		const paid =
+			payment.paid ||
+			(payment.automatic && Boolean(payment.date) && payment.date <= today)
+		if (paid === payment.paid) return payment
+		changed = true
+		return { ...payment, paid }
+	})
 	const existing = new Set(
 		payments.map(({ subscriptionId, date }) => `${subscriptionId}:${date}`),
 	)
-
-	let changed = false
 
 	const subscriptions = ledger.subscriptions.map((subscription) => {
 		const { id, name, category, amount, automatic, scheduledThrough } =
@@ -96,7 +102,7 @@ export function fillScheduledPayments(
 					category,
 					amount,
 					automatic,
-					paid: false,
+					paid: automatic && date <= today,
 					generated: true,
 					brand: 'custom',
 					mark: name[0].toUpperCase(),
