@@ -17,7 +17,6 @@ export function Sidebar({
 	onDismissNotice?: () => void
 }) {
 	const logoutButton = useRef<HTMLButtonElement>(null)
-	const inLedger = view === 'subscriptions' || view === 'ledger-payments'
 	const todayLabel = new Intl.DateTimeFormat('ru-RU', {
 		weekday: 'long',
 		day: 'numeric',
@@ -26,15 +25,6 @@ export function Sidebar({
 	return (
 		<aside className='dash-sidebar'>
 			<Brand />
-			<a
-				className='mobile-ledger-link'
-				href={inLedger ? '#dashboard' : subscriptionsHref}
-			>
-				<Icon name={inLedger ? 'grid' : 'subscriptions'} size={19} />
-				<span className='sr-only'>
-					{inLedger ? 'Обзор' : 'Подписки и платежи'}
-				</span>
-			</a>
 			<div className='mobile-theme'>
 				<ThemeSelector theme={theme} onChange={setTheme} />
 			</div>

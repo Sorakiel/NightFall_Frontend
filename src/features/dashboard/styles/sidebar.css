@@ -69,6 +69,7 @@
 .sidebar-greeting strong {
 	display: block;
 	letter-spacing: -0.6px;
+	overflow-wrap: anywhere;
 	line-height: 1.25;
 	margin-top: var(--space-2);
 	font-weight: 650;
@@ -170,7 +171,7 @@
 	color: var(--text-primary);
 }
 
-@media (width > 700px) {
+@media (width > 950px) {
 	.dash-sidebar:not(:has(.sidebar-note)) .logout-button {
 		margin-top: auto;
 	}
@@ -218,61 +219,93 @@
 	background: var(--bg-hover);
 }
 
+.mobile-theme {
+	display: none;
+}
+
 @media (max-width: 1200px) {
 	.dash-sidebar {
 		width: 11.5625rem;
 	}
+
+	.sidebar-greeting strong {
+		font-size: 1.25rem;
+	}
 }
 
 @media (max-width: 950px) {
-	.sidebar-note {
-		padding: 13px 2rem 13px 0.625rem;
-	}
-
-	.sidebar-note strong {
-		font-size: 0.6875rem;
-	}
-
-	.sidebar-note p {
-		font-size: 0.5625rem;
-	}
 	.dash-sidebar {
-		width: 10rem;
-	}
-	.dash-sidebar .brand {
-		font-size: 1.125rem;
-	}
-}
-
-@media (max-width: 700px) {
-	.dash-sidebar {
-		top: 0;
-		z-index: 4;
-		height: auto;
-		background: var(--bg-page);
-		flex-direction: row;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0.125rem var(--space-1) var(--space-4);
-		gap: var(--space-3);
+		position: static;
 		width: auto;
+		height: auto;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+		grid-template-areas: 'brand nav theme logout';
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-1);
+		margin-bottom: var(--space-3);
 	}
 
 	.dash-sidebar .brand {
+		grid-area: brand;
 		margin: 0;
-		font-size: 1.25rem;
 	}
 
 	.sidebar-greeting,
-	.dash-nav,
 	.sidebar-note {
 		display: none;
 	}
 
-	.logout-button {
-		font-size: 0.6875rem;
+	.dash-nav {
+		grid-area: nav;
+		justify-self: center;
+		height: auto;
+		min-width: 0;
+		flex-direction: row;
+		gap: var(--space-1);
+		padding: var(--space-1);
+		overflow: visible;
 	}
-	.sidebar-greeting strong {
-		font-size: 1.25rem;
+
+	.dash-nav a {
+		padding: var(--space-2);
+		white-space: nowrap;
+	}
+
+	.mobile-theme {
+		display: block;
+		grid-area: theme;
+	}
+
+	.logout-button {
+		grid-area: logout;
+		min-height: 2rem;
+	}
+}
+
+@media (max-width: 780px) {
+	.dash-sidebar {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-areas: 'brand theme logout' 'nav nav nav';
+	}
+
+	.dash-nav {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		justify-self: stretch;
+	}
+
+	.dash-nav a {
+		justify-content: center;
+		gap: var(--space-1);
+		padding-inline: var(--space-1);
+	}
+}
+
+@media (max-width: 440px) {
+	.dash-nav a {
+		flex-direction: column;
+		font-size: 0.6875rem;
 	}
 }

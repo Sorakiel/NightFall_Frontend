@@ -65,16 +65,19 @@ export function LedgerRow({
 						aria-label={`Оплатить: ${entry.name}`}
 						title='Отметить платёж оплаченным'
 					>
-						<Icon name='check' size={17} /> Оплатить
+						<Icon name='check' size={17} />
+						<span className='ledger-action-label'>Оплатить</span>
 					</button>
 				)}
 				{'period' in entry && (
 					<button
-						className='ledger-button'
+						className='ledger-button ledger-open-details'
 						onClick={() => onDetails(entry)}
 						aria-label={`Детали: ${entry.name}`}
+						title='Детали'
 					>
-						Детали
+						<Icon name='expand' size={17} />
+						<span className='ledger-action-label'>Детали</span>
 					</button>
 				)}
 				<LedgerRowActions

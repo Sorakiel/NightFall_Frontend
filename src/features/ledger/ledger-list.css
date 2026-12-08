@@ -67,14 +67,16 @@
 	opacity: 0.6;
 }
 
+.ledger-card {
+	container: ledger / inline-size;
+}
+
 .ledger-toolbar {
 	margin-bottom: var(--space-4);
-	flex-wrap: wrap;
 }
 
 .ledger-list-controls {
 	display: flex;
-	flex-wrap: wrap;
 	gap: var(--space-2);
 	margin-inline-start: auto;
 }
@@ -191,7 +193,8 @@
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
-	width: min(100%, 19rem);
+	flex: 0 1 19rem;
+	min-width: 0;
 	padding: var(--space-2) var(--space-3);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-small);
@@ -235,7 +238,7 @@
 	font-size: var(--font-body);
 }
 
-@media (width > 1130px) {
+@container ledger (width >= 35rem) {
 	.ledger-card > .ledger-list {
 		display: grid;
 		grid-template-columns:
@@ -328,47 +331,95 @@
 	text-align: center;
 }
 
-.mobile-ledger-link {
-	display: none;
-}
-@media (max-width: 1130px) {
-	.ledger-row {
-		grid-template-columns: auto minmax(0, 1fr) auto;
-	}
-	.ledger-schedule {
-		grid-column: 2;
-		grid-row: 2;
-	}
-	.ledger-row > .ledger-amount {
-		grid-column: 3;
-		grid-row: 1;
-	}
-	.ledger-row > .ledger-row-actions {
-		grid-column: 2 / -1;
-		justify-content: flex-start;
-	}
-}
-@media (max-width: 700px) {
-	.mobile-ledger-link {
-		display: grid;
-		place-items: center;
-		margin-left: auto;
-		color: var(--text-secondary);
-	}
-	.dash-sidebar .mobile-theme {
-		margin-left: 0;
-	}
-}
-@media (max-width: 480px) {
-	.ledger-heading,
+@container ledger (width < 35rem) {
 	.ledger-toolbar {
-		flex-direction: column;
-		align-items: stretch;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--space-2);
 	}
-	.ledger-list-controls {
-		margin-inline-start: 0;
+
+	.ledger-tabs {
+		justify-self: start;
 	}
+
 	.ledger-search {
-		width: 100%;
+		grid-column: 1 / -1;
+	}
+
+	.ledger-row {
+		grid-template-columns: auto repeat(2, minmax(0, 1fr)) minmax(4rem, auto);
+		grid-template-areas: 'emblem name name amount' 'schedule schedule actions actions';
+		column-gap: var(--space-2);
+		row-gap: var(--space-2);
+		padding-inline: 0;
+	}
+
+	.ledger-row > .ledger-emblem {
+		grid-area: emblem;
+	}
+
+	.ledger-name {
+		grid-area: name;
+	}
+
+	.ledger-schedule {
+		grid-area: schedule;
+	}
+
+	.ledger-row > .ledger-amount {
+		grid-area: amount;
+	}
+
+	.ledger-row > .ledger-row-actions {
+		grid-area: actions;
+	}
+}
+
+@container ledger (width < 27rem) {
+	.ledger-tabs a {
+		padding-inline: var(--space-2);
+	}
+
+	.ledger-row :is(.ledger-open-details, .ledger-mark-paid) {
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+	}
+
+	.ledger-row .ledger-action-label {
+		display: none;
+	}
+
+	.ledger-row > .ledger-row-actions {
+		gap: var(--space-1);
+	}
+}
+
+@container ledger (width < 18rem) {
+	.ledger-tabs a {
+		padding-inline: var(--space-1);
+	}
+}
+
+@media (max-width: 480px) {
+	.ledger-heading {
+		gap: var(--space-2);
+		margin-bottom: var(--space-4);
+	}
+
+	.ledger-heading h1 {
+		font-size: 1.35rem;
+	}
+
+	.ledger-heading .ledger-primary {
+		flex-shrink: 0;
+	}
+
+	.ledger-main {
+		padding: var(--space-3);
+	}
+
+	.ledger-card {
+		padding: var(--space-3);
 	}
 }
