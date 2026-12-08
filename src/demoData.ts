@@ -87,6 +87,10 @@ const subscriptions = [
 	},
 ]
 
+export const demoServiceMarks = new Map(
+	subscriptions.map(({ brand, mark }) => [brand, { brand, mark }]),
+)
+
 // Изолированный демонстрационный набор. После подключения API заменяется его ответом.
 const householdHistoryAdjustments = [-200, -600, -650, -1100, -40, 0]
 export const months = [

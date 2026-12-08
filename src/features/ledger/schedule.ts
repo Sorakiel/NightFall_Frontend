@@ -1,4 +1,4 @@
-import type { Payment } from '../../demoData'
+import { demoServiceMarks, type Payment } from '../../demoData'
 import type { Ledger, Subscription } from './model'
 
 const dayMs = 86_400_000
@@ -62,9 +62,15 @@ export function fillScheduledPayments(
 		const paid =
 			payment.paid ||
 			(payment.automatic && Boolean(payment.date) && payment.date <= today)
-		if (paid === payment.paid) return payment
+		// В старых записях по расписанию сохранялась буква вместо значка подписки.
+		const serviceMark =
+			payment.brand === 'custom' && payment.subscriptionId
+				? demoServiceMarks.get(payment.subscriptionId)
+				: undefined
+		if (!serviceMark && paid === payment.paid) return payment
+
 		changed = true
-		return { ...payment, paid }
+		return { ...payment, ...serviceMark, paid }
 	})
 	const existing = new Set(
 		payments.map(({ subscriptionId, date }) => `${subscriptionId}:${date}`),
@@ -86,6 +92,10 @@ export function fillScheduledPayments(
 		const from = scheduledThrough ?? today
 		const start = firstIndex(anchor, from, subscription)
 		let through = scheduledThrough
+		const serviceMark = demoServiceMarks.get(id) ?? {
+			brand: 'custom',
+			mark: name[0].toUpperCase(),
+		}
 
 		// Храним только одно будущее списание, а пропущенные дни догоняем порциями.
 		for (let index = start; index < start + 366; index++) {
@@ -104,8 +114,7 @@ export function fillScheduledPayments(
 					automatic,
 					paid: automatic && date <= today,
 					generated: true,
-					brand: 'custom',
-					mark: name[0].toUpperCase(),
+					...serviceMark,
 				}
 				payments.push(payment)
 				existing.add(key)
