@@ -1,3 +1,4 @@
+import { api, ApiError } from '../../api'
 import { units } from './model'
 import type { Period } from './model'
 
@@ -21,6 +22,7 @@ function isPeriod(value: unknown): value is Period {
 		typeof value.count === 'number' &&
 		Number.isSafeInteger(value.count) &&
 		value.count > 0 &&
+		value.count <= 3650 &&
 		typeof value.unit === 'string' &&
 		Object.hasOwn(units, value.unit)
 	)
@@ -30,31 +32,28 @@ export async function parseSubscription(
 	text: string,
 	signal: AbortSignal,
 ): Promise<ParsedSubscription> {
-	const response = await fetch('/api/subscriptions/parse', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ text }),
+	const body = await api<ParsedSubscription>(
+		'/api/subscriptions/parse',
+		'POST',
+		{ text },
 		signal,
-	})
-	const body = await response.json().catch(() => null)
-	if (!response.ok || !body || typeof body !== 'object') {
-		throw new Error(
-			typeof body?.error?.message === 'string'
-				? body.error.message
-				: 'NightFall сейчас недоступен. Попробуйте позже или заполните поля вручную.',
-		)
-	}
+	)
 	if (
 		!['service', 'amountRub', 'nextChargeDate', 'period', 'category'].every(
 			(key) => Object.hasOwn(body, key),
 		)
 	) {
-		throw new Error('NightFall вернул неполный ответ. Заполните поля вручную.')
+		throw new ApiError(
+			502,
+			'NightFall вернул неполный ответ. Заполните поля вручную.',
+		)
 	}
 	return {
 		service: typeof body.service === 'string' ? body.service : null,
 		amountRub:
-			Number.isFinite(body.amountRub) && body.amountRub > 0
+			typeof body.amountRub === 'number' &&
+			Number.isFinite(body.amountRub) &&
+			body.amountRub >= 0
 				? body.amountRub
 				: null,
 		nextChargeDate:
