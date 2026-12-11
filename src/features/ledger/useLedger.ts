@@ -1,72 +1,44 @@
-import { useEffect, useEffectEvent, useState } from 'react'
-import { initialLedger, migrateLedger } from './model'
+import { useCallback, useEffect, useState, useRef } from 'react'
+import { api } from '../../api'
 import type { Ledger } from './model'
-import { fillScheduledPayments } from './schedule'
 
-const storageKey = 'nightfall-ledger-v2'
-const legacyKey = 'nightfall-ledger-v1'
+export type Mutation = (path: string, method: string, data?: unknown) => Promise<void>
+const empty: Ledger = {subscriptions: [], payments: []}
 
-function readLedger(): Ledger {
-	try {
-		const current = localStorage.getItem(storageKey)
-		const stored = JSON.parse(
-			current ?? localStorage.getItem(legacyKey) ?? 'null',
-		)
-		if (
-			Array.isArray(stored?.subscriptions) &&
-			Array.isArray(stored?.payments)
-		) {
-			return current ? stored : migrateLedger(stored)
-		}
-	} catch {
-		// В приватном режиме браузер может запретить доступ к хранилищу.
-	}
-	return initialLedger
+function normalize(data: Ledger): Ledger {
+  return {
+    subscriptions: data.subscriptions.map(x => ({...x, date: x.date || '', scheduledThrough: x.scheduledThrough || undefined})),
+    payments: data.payments.map(x => ({...x, date: x.date || '', subscriptionId: x.subscriptionId || undefined}))
+  }
 }
 
-export function useLedger() {
-	const [ledger, setLedger] = useState(() =>
-		fillScheduledPayments(readLedger()),
-	)
-	const [storageError, setStorageError] = useState(false)
-
-	function store(next: Ledger) {
-		try {
-			localStorage.setItem(storageKey, JSON.stringify(next))
-			setStorageError(false)
-		} catch {
-			setStorageError(true)
-		}
-		setLedger(next)
-	}
-
-	function save(next: Ledger) {
-		store(fillScheduledPayments(next))
-	}
-
-	const refresh = useEffectEvent(() => {
-		const next = fillScheduledPayments(ledger)
-		if (next !== ledger) store(next)
-	})
-
-	const persistInitialSchedule = useEffectEvent(() => {
-		try {
-			localStorage.setItem(storageKey, JSON.stringify(ledger))
-		} catch {
-			// Ошибка записи отображается при сохранении изменений.
-		}
-	})
-
-	useEffect(() => {
-		persistInitialSchedule()
-		const timer = window.setInterval(() => refresh(), 60_000)
-		const onFocus = () => refresh()
-		window.addEventListener('focus', onFocus)
-		return () => {
-			window.clearInterval(timer)
-			window.removeEventListener('focus', onFocus)
-		}
-	}, [])
-
-	return { ledger, save, storageError }
+export function useLedger(userId?: number) {
+  const [ledger,setLedger] = useState<Ledger>(empty)
+  const [storageError,setStorageError] = useState(false)
+  const current = useRef(userId)
+  current.current = userId
+  const refresh = useCallback(async () => {
+    if (!userId) return
+    try {
+      const data = normalize(await api<Ledger>('/api/ledger/'))
+      if (current.current === userId) { setLedger(data); setStorageError(false) }
+    } catch {
+      if (current.current === userId) setStorageError(true)
+    }
+  }, [userId])
+  useEffect(() => {
+    setLedger(empty)
+    void refresh()
+    const timer = window.setInterval(() => void refresh(), 60000)
+    const onFocus = () => void refresh()
+    window.addEventListener('focus', onFocus)
+    window.addEventListener('online', onFocus)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus',onFocus); window.removeEventListener('online',onFocus) }
+  }, [refresh])
+  const mutate: Mutation = async (path, method, data) => {
+    await api(path, method, data)
+    await refresh()
+  }
+  return {ledger, mutate, storageError}
 }
+

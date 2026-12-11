@@ -30,9 +30,11 @@ export async function parseSubscription(
 	text: string,
 	signal: AbortSignal,
 ): Promise<ParsedSubscription> {
+	const csrf = await fetch('/api/auth/csrf/', {signal})
+	const { csrfToken } = await csrf.json()
 	const response = await fetch('/api/subscriptions/parse', {
 		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
+		headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
 		body: JSON.stringify({ text }),
 		signal,
 	})
@@ -66,3 +68,4 @@ export async function parseSubscription(
 		category: typeof body.category === 'string' ? body.category : null,
 	}
 }
+
