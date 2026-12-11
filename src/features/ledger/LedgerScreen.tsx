@@ -4,7 +4,7 @@ import { Icon } from '../../ui'
 import { Sidebar } from '../dashboard/components/Sidebar'
 import type { Theme } from '../dashboard/model/types'
 import { EntryEditor } from './EntryEditor'
-import { deleteLedgerEntry, saveLedgerEntry } from './ledgerChanges'
+import type { Mutation } from './useLedger'
 import { LedgerDeleteDialog } from './LedgerDeleteDialog'
 import { LedgerRow } from './LedgerRow'
 import { LedgerToolbar } from './LedgerToolbar'
@@ -27,7 +27,7 @@ export function LedgerScreen({
 	kind,
 	selectedId,
 	ledger,
-	save,
+	mutate,
 	storageError,
 	theme,
 	setTheme,
@@ -37,7 +37,7 @@ export function LedgerScreen({
 	kind: EntryKind
 	selectedId?: string
 	ledger: Ledger
-	save: (next: Ledger) => void
+	mutate: Mutation
 	storageError: boolean
 	theme: Theme
 	setTheme: (theme: Theme) => void
@@ -69,9 +69,11 @@ export function LedgerScreen({
 		selectedRow.current?.scrollIntoView({ block: 'nearest' })
 	}, [])
 
-	function saveEntry(fields: EntryFields) {
+	async function saveEntry(fields: EntryFields) {
 		const previous = action?.type === 'edit' ? action.entry : undefined
-		save(saveLedgerEntry(ledger, editorKind, fields, previous))
+		try {
+			await mutate(`/api/${editorKind}/${previous ? previous.id + '/' : ''}`, previous ? 'PATCH' : 'POST', fields)
+		} catch (error) { setMessage(String(error)); return }
 		if (!details) setQuery('')
 		setAction(undefined)
 		setMessage(
@@ -83,20 +85,17 @@ export function LedgerScreen({
 		)
 	}
 
-	function markPaid(payment: Payment) {
-		save({
-			...ledger,
-			payments: ledger.payments.map((item) =>
-				item.id === payment.id ? { ...item, paid: true } : item,
-			),
-		})
+	async function markPaid(payment: Payment) {
+		try { await mutate(`/api/payments/${payment.id}/mark-paid/`, 'POST') }
+		catch (error) { setMessage(String(error)); return }
 		setMessage(`${payment.name}: платёж отмечен оплаченным`)
 		if (!details) heading.current?.focus({ preventScroll: true })
 	}
 
-	function removeEntry(entry: LedgerEntry) {
+	async function removeEntry(entry: LedgerEntry) {
 		const isSubscription = 'period' in entry
-		save(deleteLedgerEntry(ledger, entry))
+		try { await mutate(`/api/${isSubscription ? 'subscriptions' : 'payments'}/${entry.id}/`, 'DELETE') }
+		catch (error) { setMessage(String(error)); return }
 		setAction(undefined)
 		setMessage(isSubscription ? 'Подписка удалена' : 'Платёж удалён')
 		if (!details) heading.current?.focus()
@@ -143,13 +142,12 @@ export function LedgerScreen({
 						onSortOrderChange={setSortOrder}
 						onFilterChange={setFilter}
 					/>
-					<p className='sr-only' role='status'>
+					<p role='status'>
 						{message}
 					</p>
 					{storageError && (
 						<p className='ledger-error' role='alert'>
-							Браузер не смог записать данные. Изменения останутся до
-							перезагрузки страницы.
+							Сервер недоступен. Проверьте подключение.
 						</p>
 					)}
 					{visible.length === 0 ? (
@@ -221,3 +219,4 @@ export function LedgerScreen({
 		</div>
 	)
 }
+
