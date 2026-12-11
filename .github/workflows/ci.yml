@@ -1,0 +1,76 @@
+name: NightFall integration CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SHA-256 frontend
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin "$GITHUB_REF"
+          git checkout FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci && npm run build
+      - name: Checkout backend and AI
+        run: |
+          git clone --depth 1 https://github.com/KseniaBrykalova/NightFall_Backend.git backend-check
+          git clone --depth 1 https://github.com/K01y4/NightFall_AI.git ai-check
+          pip install -r backend-check/requirements.txt
+      - name: Test frontend proxy, backend session, ledger and AI fallback
+        env:
+          DEBUG: '1'
+          USE_SQLITE: '1'
+          AI_ORIGIN: http://127.0.0.1:3001
+          GIGACHAT_CREDENTIALS: ''
+        run: |
+          python backend-check/manage.py migrate
+          python backend-check/manage.py runserver 127.0.0.1:8000 --noreload > backend.log 2>&1 &
+          (cd ai-check && node src/server.js) > ai.log 2>&1 &
+          npm run dev -- --host 127.0.0.1 --strictPort > frontend.log 2>&1 &
+          python - <<'PY'
+          import time
+          import httpx
+          origin = 'http://127.0.0.1:5173'
+          with httpx.Client(base_url=origin, headers={'Origin': origin}) as client:
+              for _ in range(60):
+                  try:
+                      if client.get('/api/auth/csrf/').status_code == 200 and httpx.get('http://127.0.0.1:3001/health').status_code == 200:
+                          break
+                  except httpx.HTTPError:
+                      pass
+                  time.sleep(1)
+              else:
+                  raise RuntimeError('Services not ready')
+              def post(path, data=None):
+                  csrf = client.get('/api/auth/csrf/').json()['csrfToken']
+                  return client.post(path, json=data or {}, headers={'X-CSRFToken': csrf})
+              r = post('/api/auth/register/', {'login':'ci-user','email':'ci@example.org','name':'CI','password':'CiPassword7965'})
+              assert r.status_code == 201, r.text
+              assert client.get('/api/auth/me/').json()['login'] == 'ci-user'
+              assert client.get('/api/ledger/').json() == {'subscriptions': [], 'payments': []}
+              r = post('/api/subscriptions/', {'name':'Test subscription','amount':123.45,'category':'Music','date':'2027-01-31','automatic':False,'period':{'count':1,'unit':'month'}})
+              assert r.status_code == 201, r.text
+              ledger = client.get('/api/ledger/').json()
+              assert len(ledger['subscriptions']) == 1 and len(ledger['payments']) >= 1, ledger
+              r = post('/api/payments/' + ledger['payments'][0]['id'] + '/mark-paid/')
+              assert r.status_code == 200 and r.json()['paid'], r.text
+              r = post('/api/subscriptions/parse', {'text':'Test subscription 123 rubles'})
+              assert r.status_code == 503 and r.json()['error']['code'] == 'AI_NOT_CONFIGURED', r.text
+              assert post('/api/auth/logout/').status_code == 204
+              assert client.get('/api/ledger/').status_code == 403
+          print('Frontend -> backend -> AI HTTP integration passed')
+          PY
+      - name: Show service logs if failed
+        if: failure()
+        run: cat backend.log ai.log frontend.log || true
