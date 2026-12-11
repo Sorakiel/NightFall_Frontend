@@ -4,6 +4,7 @@ import { Brand, Icon } from '../../ui'
 import type { Field, Mode, Values } from '../../validation'
 import { fieldsFor, initialValues, validate } from '../../validation'
 import AuthPreview from './components/AuthPreview'
+import { api, type User } from '../../api'
 import './styles/auth.css'
 import './styles/preview.css'
 
@@ -29,8 +30,10 @@ const fieldIcons = {
 export default function AuthScreen({
 	onAuthenticated,
 }: {
-	onAuthenticated: () => void
+	onAuthenticated: (user: User) => void
 }) {
+	const [serverError, setServerError] = useState('')
+	const [busy, setBusy] = useState(false)
 	const [mode, setMode] = useState<Mode>('login')
 	const [values, setValues] = useState<Values>(initialValues)
 	const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
@@ -47,7 +50,7 @@ export default function AuthScreen({
 		setRemember(false)
 	}
 
-	function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
 		const fields = fieldsFor(mode)
 		setTouched(Object.fromEntries(fields.map((field) => [field, true])))
@@ -58,9 +61,16 @@ export default function AuthScreen({
 				?.focus()
 			return
 		}
-		setValues(initialValues)
-		setRemember(false)
-		onAuthenticated()
+		setBusy(true)
+		setServerError('')
+		try {
+			const user = await api<User>(`/api/auth/${mode}/`, 'POST', {...values, remember})
+			setValues(initialValues)
+			setRemember(false)
+			onAuthenticated(user)
+		} catch (error) {
+			setServerError(error instanceof Error ? error.message : 'Ошибка входа')
+		} finally { setBusy(false) }
 	}
 
 	return (
@@ -223,7 +233,8 @@ export default function AuthScreen({
 									<span>Запомнить вход</span>
 								</label>
 							)}
-							<button type='submit' className='primary-button'>
+							{serverError && <p role='alert'>{serverError}</p>}
+						<button type='submit' disabled={busy} className='primary-button'>
 								{mode === 'login' ? 'Войти в NightFall' : 'Создать аккаунт'}
 							</button>
 						</form>
@@ -247,3 +258,4 @@ export default function AuthScreen({
 		</div>
 	)
 }
+
