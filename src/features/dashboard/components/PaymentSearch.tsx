@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { currency, fullDate } from '../../../demoData'
-import type { Payment } from '../../../demoData'
+import { currency, fullDate } from '../../../finance'
+import type { Payment } from '../../../finance'
 import { matchesPaymentSearch, normalizeSearch } from '../../../paymentSearch'
 import { Icon } from '../../../ui'
 import { ServiceMark } from './ServiceMark'

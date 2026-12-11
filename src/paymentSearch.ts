@@ -1,5 +1,5 @@
-import { fullDate } from './demoData'
-import type { Payment } from './demoData'
+import { fullDate } from './finance'
+import type { Payment } from './finance'
 
 export function normalizeSearch(text: string) {
 	return text.trim().toLocaleLowerCase('ru').replaceAll('ё', 'е')

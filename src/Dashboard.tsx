@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Payment } from './demoData'
-import { monthLabel, months } from './demoData'
+import type { Payment } from './finance'
+import { monthLabel, todayDate } from './finance'
 import { DashboardHeader } from './features/dashboard/components/DashboardHeader'
 import { DetailsPanel } from './features/dashboard/components/DetailsPanel'
 import { HistoryCard } from './features/dashboard/components/HistoryCard'
@@ -13,7 +13,10 @@ import { StatisticsScreen } from './features/dashboard/components/StatisticsScre
 import { TransactionsCard } from './features/dashboard/components/TransactionsCard'
 import { useDashboardView } from './features/dashboard/hooks/useDashboardView'
 import { createInsights } from './features/dashboard/model/insights'
-import { createDashboardModel } from './features/dashboard/model/selectors'
+import {
+	createDashboardModel,
+	monthsEndingAt,
+} from './features/dashboard/model/selectors'
 import type { Theme } from './features/dashboard/model/types'
 import { paymentsHref } from './features/ledger/model'
 import { viewTitles } from './features/dashboard/model/types'
@@ -32,7 +35,8 @@ export default function Dashboard({
 	payments: Payment[]
 }) {
 	const { view, navigate } = useDashboardView()
-	const [month, setMonth] = useState(months.at(-1)!)
+	const currentMonth = todayDate().slice(0, 7)
+	const [month, setMonth] = useState(currentMonth)
 	const [searchOpen, setSearchOpen] = useState(false)
 	const [selectedPayment, setSelectedPayment] = useState<string>()
 	const heading = useRef<HTMLHeadingElement>(null)
@@ -42,7 +46,7 @@ export default function Dashboard({
 	const data = createDashboardModel(month, payments)
 	const availableMonths = [
 		...new Set([
-			...months,
+			...monthsEndingAt(currentMonth),
 			...data.chartMonths,
 			...payments
 				.filter((payment) => payment.date)

@@ -1,4 +1,4 @@
-import { currency } from '../../../demoData'
+import { currency } from '../../../finance'
 
 import type { DashboardModel } from '../model/selectors'
 import { BudgetGauge } from './BudgetGauge'

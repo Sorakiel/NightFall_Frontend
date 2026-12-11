@@ -1,11 +1,10 @@
-import { months } from '../../../demoData'
-import type { Payment } from '../../../demoData'
+import type { Payment } from '../../../finance'
 
 function sumPayments(items: Payment[]) {
 	return items.reduce((sum, payment) => sum + payment.amount, 0)
 }
 
-function monthsEndingAt(month: string) {
+export function monthsEndingAt(month: string) {
 	const [year, part] = month.split('-').map(Number)
 	const start = Math.max(12, year * 12 + part - 6)
 	return Array.from({ length: 6 }, (_, index) => {
@@ -23,7 +22,7 @@ export function createDashboardModel(month: string, payments: Payment[]) {
 	const upcoming = current
 		.filter((payment) => !payment.paid)
 		.sort((a, b) => a.date.localeCompare(b.date))
-	const chartMonths = months.includes(month) ? months : monthsEndingAt(month)
+	const chartMonths = monthsEndingAt(month)
 	const monthlySummary = chartMonths.map((item) => {
 		const items = payments.filter((payment) => payment.date.startsWith(item))
 		return {

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { currency } from '../../../demoData'
+import { currency } from '../../../finance'
 
 function ringSegment(start: number, end: number) {
 	const outer = 145.5

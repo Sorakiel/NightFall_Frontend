@@ -1,4 +1,4 @@
-import { currency, monthLabel } from '../../../demoData'
+import { currency, monthLabel } from '../../../finance'
 import type { DashboardModel } from '../model/selectors'
 
 export function MonthlyStatisticsChart({

@@ -1,5 +1,5 @@
-import type { Payment } from '../../../demoData'
-import { todayDate } from '../../ledger/schedule'
+import type { Payment } from '../../../finance'
+import { todayDate } from '../../../finance'
 import type { DashboardModel } from './selectors'
 
 export function createStatistics(

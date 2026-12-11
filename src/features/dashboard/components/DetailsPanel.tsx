@@ -1,4 +1,4 @@
-import { currency, fullDate } from '../../../demoData'
+import { currency, fullDate } from '../../../finance'
 
 import type { DashboardModel } from '../model/selectors'
 export function DetailsPanel({
@@ -53,7 +53,11 @@ export function DetailsPanel({
 			{view === 'expense' && (
 				<>
 					<h3>
-						{upcoming.length ? 'Осталось оплатить' : 'Все платежи оплачены'}
+						{!current.length
+							? 'За этот месяц платежей пока нет'
+							: upcoming.length
+								? 'Осталось оплатить'
+								: 'Все платежи оплачены'}
 					</h3>
 					<div className='detail-rows'>
 						{(upcoming.length ? upcoming : current).map((payment) => (
