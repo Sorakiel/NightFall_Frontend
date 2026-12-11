@@ -93,14 +93,12 @@ export const demoServiceMarks = new Map(
 
 // Изолированный демонстрационный набор. После подключения API заменяется его ответом.
 const householdHistoryAdjustments = [-200, -600, -650, -1100, -40, 0]
-export const months = [
-	'2026-07',
-	'2026-08',
-	'2026-09',
-	'2026-10',
-	'2026-11',
-	'2026-12',
-]
+export const months = Array.from({length:6}, (_, i) => {
+	const d = new Date()
+	d.setDate(1)
+	d.setMonth(d.getMonth() - 5 + i)
+	return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`
+})
 export const payments: Payment[] = months.flatMap((month, monthIndex) =>
 	subscriptions.map((subscription, index) => ({
 		id: `${month}-${index}`,
@@ -144,3 +142,4 @@ export function monthLabel(month: string, short = false) {
 
 export const fullDate = (date: string) =>
 	date ? dateFormatter.format(new Date(`${date}T12:00:00`)) : 'Дата не указана'
+
