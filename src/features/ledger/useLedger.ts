@@ -1,72 +1,96 @@
-import { useEffect, useEffectEvent, useState } from 'react'
-import { initialLedger, migrateLedger } from './model'
-import type { Ledger } from './model'
-import { fillScheduledPayments } from './schedule'
+import { useEffect, useRef, useState } from 'react'
+import { api, ApiError, errorMessage, type MutationMethod } from '../../api'
+import type { Ledger, Subscription } from './model'
+import type { Payment } from '../../finance'
 
-const storageKey = 'nightfall-ledger-v2'
-const legacyKey = 'nightfall-ledger-v1'
-
-function readLedger(): Ledger {
-	try {
-		const current = localStorage.getItem(storageKey)
-		const stored = JSON.parse(
-			current ?? localStorage.getItem(legacyKey) ?? 'null',
-		)
-		if (
-			Array.isArray(stored?.subscriptions) &&
-			Array.isArray(stored?.payments)
-		) {
-			return current ? stored : migrateLedger(stored)
-		}
-	} catch {
-		// В приватном режиме браузер может запретить доступ к хранилищу.
-	}
-	return initialLedger
+type ServerEntry<T> = Omit<
+	T,
+	'date' | 'scheduledThrough' | 'subscriptionId'
+> & { date: string | null }
+type ServerLedger = {
+	subscriptions: (ServerEntry<Subscription> & {
+		scheduledThrough: string | null
+	})[]
+	payments: (ServerEntry<Payment> & { subscriptionId: string | null })[]
 }
 
+async function loadLedger(signal?: AbortSignal): Promise<Ledger> {
+	const data = await api<ServerLedger>('/api/ledger/', 'GET', undefined, signal)
+	if (!Array.isArray(data.subscriptions) || !Array.isArray(data.payments))
+		throw new ApiError(0, 'Сервер вернул некорректный список записей.')
+	return {
+		subscriptions: data.subscriptions.map((item) => ({
+			...item,
+			date: item.date ?? '',
+			scheduledThrough: item.scheduledThrough ?? undefined,
+		})),
+		payments: data.payments.map((item) => ({
+			...item,
+			date: item.date ?? '',
+			subscriptionId: item.subscriptionId ?? undefined,
+		})),
+	}
+}
+
+export type Mutation = (
+	path: string,
+	method: MutationMethod,
+	data?: unknown,
+) => Promise<void>
+
 export function useLedger() {
-	const [ledger, setLedger] = useState(() =>
-		fillScheduledPayments(readLedger()),
-	)
-	const [storageError, setStorageError] = useState(false)
+	const [ledger, setLedger] = useState<Ledger>()
+	const [error, setError] = useState('')
+	const [pending, setPending] = useState(false)
+	const writing = useRef(false)
+	const read = useRef<AbortController | null>(null)
 
-	function store(next: Ledger) {
-		try {
-			localStorage.setItem(storageKey, JSON.stringify(next))
-			setStorageError(false)
-		} catch {
-			setStorageError(true)
-		}
-		setLedger(next)
+	function refresh() {
+		if (writing.current) return
+		read.current?.abort()
+		const controller = new AbortController()
+		read.current = controller
+		void loadLedger(controller.signal)
+			.then((result) => {
+				if (!controller.signal.aborted) {
+					setLedger(result)
+					setError('')
+				}
+			})
+			.catch((reason) => {
+				if (!controller.signal.aborted) setError(errorMessage(reason))
+			})
 	}
-
-	function save(next: Ledger) {
-		store(fillScheduledPayments(next))
-	}
-
-	const refresh = useEffectEvent(() => {
-		const next = fillScheduledPayments(ledger)
-		if (next !== ledger) store(next)
-	})
-
-	const persistInitialSchedule = useEffectEvent(() => {
-		try {
-			localStorage.setItem(storageKey, JSON.stringify(ledger))
-		} catch {
-			// Ошибка записи отображается при сохранении изменений.
-		}
-	})
-
 	useEffect(() => {
-		persistInitialSchedule()
-		const timer = window.setInterval(() => refresh(), 60_000)
-		const onFocus = () => refresh()
-		window.addEventListener('focus', onFocus)
+		refresh()
+		window.addEventListener('focus', refresh)
+		const timer = window.setInterval(refresh, 60_000)
 		return () => {
+			read.current?.abort()
+			window.removeEventListener('focus', refresh)
 			window.clearInterval(timer)
-			window.removeEventListener('focus', onFocus)
 		}
 	}, [])
 
-	return { ledger, save, storageError }
+	const mutate: Mutation = async (path, method, data) => {
+		if (writing.current) throw new ApiError(0, 'Дождитесь сохранения.')
+		writing.current = true
+		read.current?.abort()
+		setPending(true)
+		try {
+			await api(path, method, data)
+			// Запись уже принята. Повторять можно только чтение.
+			try {
+				setLedger(await loadLedger())
+				setError('')
+			} catch {
+				setLedger(undefined)
+				setError('Изменения сохранены. Не удалось обновить список.')
+			}
+		} finally {
+			writing.current = false
+			setPending(false)
+		}
+	}
+	return { ledger, error, refresh, mutate, pending }
 }

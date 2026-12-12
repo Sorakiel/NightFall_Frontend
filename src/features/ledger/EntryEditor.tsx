@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { Payment } from '../../demoData'
+import type { Payment } from '../../finance'
 import { Icon } from '../../ui'
 import { AutofillPanel } from './AutofillPanel'
 import { Modal } from './Modal'
@@ -15,12 +15,16 @@ const unitLabels: Record<Period['unit'], string> = {
 }
 
 export function EntryEditor({
+	pending,
+	serverError,
 	kind,
 	entry,
 	categories,
 	onClose,
 	onSave,
 }: {
+	pending: boolean
+	serverError: string
 	kind: EntryKind
 	entry?: Subscription | Payment
 	categories: string[]
@@ -38,6 +42,7 @@ export function EntryEditor({
 	const [period, setPeriod] = useState<Period>(
 		entry && 'period' in entry ? entry.period : { count: 1, unit: 'month' },
 	)
+	const [text, setText] = useState('')
 	const [autofill, setAutofill] = useState(false)
 	const autofillToggle = useRef<HTMLButtonElement>(null)
 
@@ -57,12 +62,12 @@ export function EntryEditor({
 
 	function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
-		if (autofill) return
+		if (autofill || pending) return
 		const normalizedPrice = price.trim().replace(',', '.')
 		const amount = Number(normalizedPrice)
 		if (
 			!name.trim() ||
-			!/^\d{1,9}(?:\.\d{1,2})?$/.test(normalizedPrice) ||
+			!/^\d{1,10}(?:\.\d{1,2})?$/.test(normalizedPrice) ||
 			amount <= 0
 		) {
 			setError(
@@ -72,9 +77,11 @@ export function EntryEditor({
 		}
 		if (
 			isSubscription &&
-			(!Number.isSafeInteger(period.count) || period.count < 1)
+			(!Number.isSafeInteger(period.count) ||
+				period.count < 1 ||
+				period.count > 3650)
 		) {
-			setError('Укажите периодичность целым числом больше нуля.')
+			setError('Укажите периодичность целым числом от 1 до 3650.')
 			return
 		}
 		onSave({
@@ -89,7 +96,12 @@ export function EntryEditor({
 	}
 
 	return (
-		<Modal titleId='entry-editor-title' onClose={onClose}>
+		<Modal
+			pending={pending}
+			serverError={serverError}
+			titleId='entry-editor-title'
+			onClose={onClose}
+		>
 			<div className='ledger-modal-heading'>
 				<h2 id='entry-editor-title'>{title}</h2>
 				<button type='button' className='ledger-button' onClick={onClose}>
@@ -109,7 +121,10 @@ export function EntryEditor({
 						<Icon name='spark' size={18} /> NightFall заполнит поля за вас
 					</button>
 				)}
-				<fieldset className='ledger-editor-fields' disabled={autofill}>
+				<fieldset
+					className='ledger-editor-fields'
+					disabled={autofill || pending}
+				>
 					<label className='ledger-field'>
 						Название
 						<input
@@ -152,6 +167,7 @@ export function EntryEditor({
 										type='number'
 										required
 										min={1}
+										max={3650}
 										step={1}
 										value={period.count || ''}
 										onChange={(event) =>
@@ -187,7 +203,7 @@ export function EntryEditor({
 						Категория <small>необязательно</small>
 						<input
 							list='ledger-categories'
-							maxLength={60}
+							maxLength={80}
 							placeholder='Выберите или введите новую'
 							value={category}
 							onChange={(event) => setCategory(event.target.value)}
@@ -226,23 +242,32 @@ export function EntryEditor({
 					<button type='button' className='ledger-button' onClick={onClose}>
 						Отмена
 					</button>
-					<button className='ledger-button ledger-primary' disabled={autofill}>
+					<button
+						className='ledger-button ledger-primary'
+						disabled={autofill || pending}
+					>
 						Сохранить
 					</button>
 				</div>
 			</form>
 			{autofill && (
 				<AutofillPanel
+					text={text}
+					setText={setText}
+					onError={(message) => {
+						setError(message)
+						closeAutofill()
+					}}
 					kind={kind}
 					onClose={closeAutofill}
 					onApply={(result) => {
-						if (result.service !== null) setName(result.service.slice(0, 120))
-						if (result.amountRub !== null) setPrice(String(result.amountRub))
-						if (result.nextChargeDate !== null) setDate(result.nextChargeDate)
-						if (result.category !== null)
-							setCategory(result.category.slice(0, 60))
-						if (isSubscription && result.period !== null)
-							setPeriod(result.period)
+						setError('')
+						setName(result.service?.slice(0, 120) ?? '')
+						setPrice(result.amountRub === null ? '' : String(result.amountRub))
+						setDate(result.nextChargeDate ?? '')
+						setCategory(result.category?.slice(0, 80) ?? '')
+						if (isSubscription)
+							setPeriod(result.period ?? { count: 0, unit: 'month' })
 						closeAutofill()
 					}}
 				/>

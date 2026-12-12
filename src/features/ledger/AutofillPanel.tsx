@@ -1,20 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
+import { errorMessage } from '../../api'
 import { Icon } from '../../ui'
 import type { EntryKind } from './model'
 import { parseSubscription } from './parseSubscription'
 
 export function AutofillPanel({
+	text,
+	setText,
+	onError,
 	kind,
 	onClose,
 	onApply,
 }: {
+	text: string
+	setText: (value: string) => void
+	onError: (message: string) => void
 	kind: EntryKind
 	onClose: () => void
 	onApply: (result: Awaited<ReturnType<typeof parseSubscription>>) => void
 }) {
-	const [text, setText] = useState('')
 	const [pending, setPending] = useState(false)
-	const [error, setError] = useState('')
+
 	const activeRequest = useRef<AbortController | null>(null)
 	const popover = useRef<HTMLElement>(null)
 	const input = useRef<HTMLTextAreaElement>(null)
@@ -32,17 +38,13 @@ export function AutofillPanel({
 		const controller = new AbortController()
 		activeRequest.current = controller
 		setPending(true)
-		setError('')
+
 		try {
 			const result = await parseSubscription(text.trim(), controller.signal)
 			if (!controller.signal.aborted) onApply(result)
 		} catch (reason) {
 			if (!controller.signal.aborted) {
-				setError(
-					reason instanceof TypeError
-						? 'Не удалось связаться с NightFall. Попробуйте позже.'
-						: (reason as Error).message,
-				)
+				onError(errorMessage(reason))
 			}
 		} finally {
 			activeRequest.current = null
@@ -78,6 +80,7 @@ export function AutofillPanel({
 					ref={input}
 					maxLength={1000}
 					rows={2}
+					readOnly={pending}
 					value={text}
 					placeholder={
 						isSubscription
@@ -119,11 +122,6 @@ export function AutofillPanel({
 					</button>
 				</div>
 			</form>
-			{error && (
-				<p className='ledger-error' role='alert'>
-					{error}
-				</p>
-			)}
 		</section>
 	)
 }

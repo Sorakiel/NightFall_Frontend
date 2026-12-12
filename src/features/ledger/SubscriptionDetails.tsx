@@ -1,5 +1,5 @@
-import { currency, fullDate } from '../../demoData'
-import type { Payment } from '../../demoData'
+import { currency, fullDate } from '../../finance'
+import type { Payment } from '../../finance'
 import { Icon } from '../../ui'
 import { LedgerRowActions } from './LedgerRowActions'
 import { Modal } from './Modal'
@@ -7,6 +7,8 @@ import { periodLabel } from './model'
 import type { Subscription } from './model'
 
 export function SubscriptionDetails({
+	pending,
+	serverError,
 	subscription,
 	payments,
 	onClose,
@@ -14,6 +16,8 @@ export function SubscriptionDetails({
 	onDelete,
 	onMarkPaid,
 }: {
+	pending: boolean
+	serverError: string
 	subscription: Subscription
 	payments: Payment[]
 	onClose: () => void
@@ -26,7 +30,7 @@ export function SubscriptionDetails({
 			(payment) => payment.subscriptionId === subscription.id && payment.paid,
 		)
 		.sort((a, b) => b.date.localeCompare(a.date))
-	const pending = payments
+	const unpaid = payments
 		.filter(
 			(payment) => payment.subscriptionId === subscription.id && !payment.paid,
 		)
@@ -38,6 +42,8 @@ export function SubscriptionDetails({
 
 	return (
 		<Modal
+			pending={pending}
+			serverError={serverError}
 			titleId='subscription-details-title'
 			className='ledger-history-modal'
 			onClose={onClose}
@@ -94,11 +100,11 @@ export function SubscriptionDetails({
 				</div>
 			)}
 
-			{pending.length > 0 && (
+			{unpaid.length > 0 && (
 				<section aria-labelledby='subscription-pending-title'>
 					<h3 id='subscription-pending-title'>К оплате</h3>
 					<ul className='ledger-list'>
-						{pending.map((payment) => (
+						{unpaid.map((payment) => (
 							<li
 								className='ledger-history-row ledger-pending-row'
 								key={payment.id}

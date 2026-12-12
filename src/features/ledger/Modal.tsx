@@ -2,11 +2,15 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 
 export function Modal({
+	pending,
+	serverError,
 	titleId,
 	className = '',
 	onClose,
 	children,
 }: {
+	pending: boolean
+	serverError: string
 	titleId: string
 	className?: string
 	onClose: () => void
@@ -27,6 +31,8 @@ export function Modal({
 	return (
 		<dialog
 			ref={dialog}
+			inert={pending}
+			aria-busy={pending}
 			className={`ledger-modal ${className}`}
 			aria-labelledby={titleId}
 			onCancel={(event) => {
@@ -34,6 +40,11 @@ export function Modal({
 				onClose()
 			}}
 		>
+			{serverError && (
+				<p role='alert' className='ledger-error'>
+					{serverError}
+				</p>
+			)}
 			{children}
 		</dialog>
 	)
