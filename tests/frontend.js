@@ -148,6 +148,7 @@ export default async (page) => {
 	await date.fill('2027-01-31')
 	await click('Сохранить')
 	await see('Иви')
+	await see('499,50 ₽')
 	const sub = writes.at(-1).body
 	keys(sub, 'name category amount date automatic period')
 	check(

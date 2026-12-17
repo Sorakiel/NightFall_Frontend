@@ -3,6 +3,14 @@ import { Icon } from '../../../ui'
 import type { DashboardModel } from '../model/selectors'
 import { OpenTile } from './OpenTile'
 import { TrendChart } from './TrendChart'
+
+const plural = new Intl.PluralRules('ru-RU')
+
+function countLabel(count: number, one: string, few: string, many: string) {
+	const form = plural.select(count)
+	return count + ' ' + (form === 'one' ? one : form === 'few' ? few : many)
+}
+
 export function OverviewCard({
 	data,
 	month,
@@ -31,11 +39,11 @@ export function OverviewCard({
 			<div className='balance-tags'>
 				<span>
 					<Icon name='transfer' size={13} />
-					{current.length} платежей
+					{countLabel(current.length, 'платёж', 'платежа', 'платежей')}
 				</span>
 				<span>
 					<Icon name='tag' size={13} />
-					{categories.length} категорий
+					{countLabel(categories.length, 'категория', 'категории', 'категорий')}
 				</span>
 			</div>
 			<TrendChart data={data} month={month} />

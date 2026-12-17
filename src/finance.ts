@@ -15,8 +15,14 @@ export interface Payment {
 const currencyFormatter = new Intl.NumberFormat('ru-RU', {
 	style: 'currency',
 	currency: 'RUB',
-	minimumFractionDigits: 0,
+	minimumFractionDigits: 2,
 	maximumFractionDigits: 2,
+})
+
+const rublesFormatter = new Intl.NumberFormat('ru-RU', {
+	style: 'currency',
+	currency: 'RUB',
+	maximumFractionDigits: 0,
 })
 
 const shortMonthFormatter = new Intl.DateTimeFormat('ru-RU', { month: 'short' })
@@ -30,7 +36,10 @@ const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
 	year: 'numeric',
 })
 
-export const currency = (amount: number) => currencyFormatter.format(amount)
+export const currency = (amount: number) =>
+	(Number.isInteger(amount) ? rublesFormatter : currencyFormatter).format(
+		amount,
+	)
 
 export function monthLabel(month: string, short = false) {
 	const date = new Date(`${month}-01T12:00:00`)
