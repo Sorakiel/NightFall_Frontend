@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
-import { currency, fullDate } from '../../demoData'
-import type { Payment } from '../../demoData'
+import { currency, fullDate } from '../../finance'
+import type { Payment } from '../../finance'
 import { Icon } from '../../ui'
 import { LedgerRowActions } from './LedgerRowActions'
 import { periodLabel } from './model'

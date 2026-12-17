@@ -1,4 +1,4 @@
-import { currency } from '../../../demoData'
+import { currency } from '../../../finance'
 import { Icon } from '../../../ui'
 import type { DashboardModel } from '../model/selectors'
 import { OpenTile } from './OpenTile'

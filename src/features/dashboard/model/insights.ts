@@ -1,4 +1,4 @@
-import { currency, fullDate } from '../../../demoData'
+import { currency, fullDate } from '../../../finance'
 import type { Insight } from './types'
 import type { DashboardModel } from './selectors'
 export function createInsights(data: DashboardModel): Insight[] {
@@ -16,10 +16,16 @@ export function createInsights(data: DashboardModel): Insight[] {
 	const insights: Insight[] = [
 		{
 			label: 'Ближайшее',
-			title: next?.name ?? 'Все платежи месяца оплачены',
+			title:
+				next?.name ??
+				(data.current.length
+					? 'Все платежи месяца оплачены'
+					: 'На этот месяц платежей нет'),
 			detail: next
 				? `${fullDate(next.date)} · ${next.automatic ? 'Автосписание' : 'Оплатить вручную'}`
-				: 'Можно спокойно планировать следующий месяц',
+				: data.current.length
+					? 'Можно спокойно планировать следующий месяц'
+					: 'Добавьте подписку или разовый платёж',
 			value: next ? currency(next.amount) : undefined,
 			href: '#dashboard/expense',
 			linkLabel: 'Открыть ближайшие платежи',
@@ -29,7 +35,7 @@ export function createInsights(data: DashboardModel): Insight[] {
 			title: manual.length ? 'Требуется оплатить' : 'Ручных оплат не осталось',
 			detail: manual.length
 				? manual.map((payment) => payment.name).join(', ')
-				: 'Все платежи без автосписания уже отмечены',
+				: 'Нет ожидающих ручных оплат',
 			value: manual.length
 				? currency(manual.reduce((sum, payment) => sum + payment.amount, 0))
 				: undefined,
@@ -56,7 +62,7 @@ export function createInsights(data: DashboardModel): Insight[] {
 					: `План ${change >= 0 ? 'выше' : 'ниже'} прошлого месяца на ${changePercent}%`,
 			detail:
 				change === null
-					? 'Первый месяц в демонстрационной истории'
+					? 'Нет данных за прошлый месяц'
 					: `В прошлом месяце: ${currency(monthlyPlans[monthIndex - 1])}`,
 			value: currency(total),
 			href: '#dashboard/history',

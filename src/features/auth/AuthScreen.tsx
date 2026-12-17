@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { useId, useRef, useState } from 'react'
+import { api, errorMessage, type User } from '../../api'
 import { Brand, Icon } from '../../ui'
 import type { Field, Mode, Values } from '../../validation'
 import { fieldsFor, initialValues, validate } from '../../validation'
@@ -29,8 +30,10 @@ const fieldIcons = {
 export default function AuthScreen({
 	onAuthenticated,
 }: {
-	onAuthenticated: () => void
+	onAuthenticated: (user: User) => void
 }) {
+	const [pending, setPending] = useState(false)
+	const [error, setError] = useState('')
 	const [mode, setMode] = useState<Mode>('login')
 	const [values, setValues] = useState<Values>(initialValues)
 	const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({})
@@ -40,6 +43,7 @@ export default function AuthScreen({
 	const id = useId()
 
 	function changeMode(next: Mode) {
+		setError('')
 		setMode(next)
 		setValues(initialValues)
 		setTouched({})
@@ -47,8 +51,10 @@ export default function AuthScreen({
 		setRemember(false)
 	}
 
-	function submit(event: FormEvent<HTMLFormElement>) {
+	async function submit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
+		if (pending) return
+		setError('')
 		const fields = fieldsFor(mode)
 		setTouched(Object.fromEntries(fields.map((field) => [field, true])))
 		const invalid = fields.find((field) => validate(field, values[field]))
@@ -58,9 +64,21 @@ export default function AuthScreen({
 				?.focus()
 			return
 		}
-		setValues(initialValues)
-		setRemember(false)
-		onAuthenticated()
+		const login = values.login.toLowerCase()
+		const { password } = values
+		const body =
+			mode === 'login'
+				? { login, password, remember }
+				: { login, password, name: values.name.trim(), email: values.email }
+		setPending(true)
+		try {
+			const profile = await api<User>(`/api/auth/${mode}/`, 'POST', body)
+			onAuthenticated(profile)
+		} catch (reason) {
+			setError(errorMessage(reason))
+		} finally {
+			setPending(false)
+		}
 	}
 
 	return (
@@ -99,6 +117,7 @@ export default function AuthScreen({
 								type='button'
 								className={mode === 'login' ? 'active' : ''}
 								aria-pressed={mode === 'login'}
+								disabled={pending}
 								onClick={() => changeMode('login')}
 							>
 								Вход
@@ -107,6 +126,7 @@ export default function AuthScreen({
 								type='button'
 								className={mode === 'register' ? 'active' : ''}
 								aria-pressed={mode === 'register'}
+								disabled={pending}
 								onClick={() => changeMode('register')}
 							>
 								Регистрация
@@ -140,6 +160,7 @@ export default function AuthScreen({
 											<Icon name={fieldIcons[field]} size={19} />
 											<input
 												id={`${id}-${field}`}
+												disabled={pending}
 												name={field}
 												type={
 													field === 'password'
@@ -217,14 +238,28 @@ export default function AuthScreen({
 								<label className='remember'>
 									<input
 										type='checkbox'
+										disabled={pending}
 										checked={remember}
 										onChange={(event) => setRemember(event.target.checked)}
 									/>
 									<span>Запомнить вход</span>
 								</label>
 							)}
-							<button type='submit' className='primary-button'>
-								{mode === 'login' ? 'Войти в NightFall' : 'Создать аккаунт'}
+							{error && (
+								<p className='field-hint field-error' role='alert'>
+									{error}
+								</p>
+							)}
+							<button
+								disabled={pending}
+								type='submit'
+								className='primary-button'
+							>
+								{pending
+									? 'Подождите…'
+									: mode === 'login'
+										? 'Войти в NightFall'
+										: 'Создать аккаунт'}
 							</button>
 						</form>
 						<div className='auth-bottom'>

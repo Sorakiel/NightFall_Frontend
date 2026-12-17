@@ -1,4 +1,4 @@
-import { monthLabel } from '../../../demoData'
+import { monthLabel } from '../../../finance'
 import { Icon } from '../../../ui'
 export function DashboardHeader({
 	month,

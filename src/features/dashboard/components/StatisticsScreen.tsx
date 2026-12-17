@@ -1,4 +1,4 @@
-import { currency, fullDate, monthLabel, type Payment } from '../../../demoData'
+import { currency, fullDate, monthLabel, type Payment } from '../../../finance'
 import { Icon } from '../../../ui'
 import type { DashboardModel } from '../model/selectors'
 import { createStatistics } from '../model/statistics'

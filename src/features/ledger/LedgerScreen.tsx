@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Payment } from '../../demoData'
+import type { Payment } from '../../finance'
 import { Icon } from '../../ui'
 import { Sidebar } from '../dashboard/components/Sidebar'
 import type { Theme } from '../dashboard/model/types'
 import { EntryEditor } from './EntryEditor'
-import { deleteLedgerEntry, saveLedgerEntry } from './ledgerChanges'
+import { errorMessage } from '../../api'
+import { entryPayload } from './model'
+import type { Mutation } from './useLedger'
 import { LedgerDeleteDialog } from './LedgerDeleteDialog'
 import { LedgerRow } from './LedgerRow'
 import { LedgerToolbar } from './LedgerToolbar'
@@ -27,8 +29,8 @@ export function LedgerScreen({
 	kind,
 	selectedId,
 	ledger,
-	save,
-	storageError,
+	mutate,
+	pending,
 	theme,
 	setTheme,
 	onLogout,
@@ -37,8 +39,8 @@ export function LedgerScreen({
 	kind: EntryKind
 	selectedId?: string
 	ledger: Ledger
-	save: (next: Ledger) => void
-	storageError: boolean
+	mutate: Mutation
+	pending: boolean
 	theme: Theme
 	setTheme: (theme: Theme) => void
 	onLogout: () => void
@@ -49,7 +51,22 @@ export function LedgerScreen({
 	const defaultOrder: SortOrder = subscriptions ? 'oldest' : 'due'
 	const [sortOrder, setSortOrder] = useState<SortOrder>(defaultOrder)
 	const [filter, setFilter] = useState<LedgerFilter>('all')
-	const [action, setAction] = useState<EditAction>()
+	const [action, changeAction] = useState<EditAction>()
+	const [error, setError] = useState('')
+	function setAction(next?: EditAction) {
+		setError('')
+		changeAction(next)
+	}
+	async function write(...args: Parameters<Mutation>) {
+		setError('')
+		try {
+			await mutate(...args)
+			return true
+		} catch (reason) {
+			setError(errorMessage(reason))
+			return false
+		}
+	}
 	const [detailsId, setDetailsId] = useState<string>()
 	const details = ledger.subscriptions.find(({ id }) => id === detailsId)
 	const editorKind =
@@ -69,9 +86,17 @@ export function LedgerScreen({
 		selectedRow.current?.scrollIntoView({ block: 'nearest' })
 	}, [])
 
-	function saveEntry(fields: EntryFields) {
+	async function saveEntry(fields: EntryFields) {
 		const previous = action?.type === 'edit' ? action.entry : undefined
-		save(saveLedgerEntry(ledger, editorKind, fields, previous))
+		const path = `/api/${editorKind}/${previous ? previous.id + '/' : ''}`
+		if (
+			!(await write(
+				path,
+				previous ? 'PUT' : 'POST',
+				entryPayload(editorKind, fields),
+			))
+		)
+			return
 		if (!details) setQuery('')
 		setAction(undefined)
 		setMessage(
@@ -83,20 +108,16 @@ export function LedgerScreen({
 		)
 	}
 
-	function markPaid(payment: Payment) {
-		save({
-			...ledger,
-			payments: ledger.payments.map((item) =>
-				item.id === payment.id ? { ...item, paid: true } : item,
-			),
-		})
+	async function markPaid(payment: Payment) {
+		if (!(await write(`/api/payments/${payment.id}/mark-paid/`, 'POST'))) return
 		setMessage(`${payment.name}: платёж отмечен оплаченным`)
 		if (!details) heading.current?.focus({ preventScroll: true })
 	}
 
-	function removeEntry(entry: LedgerEntry) {
+	async function removeEntry(entry: LedgerEntry) {
 		const isSubscription = 'period' in entry
-		save(deleteLedgerEntry(ledger, entry))
+		const resource = isSubscription ? 'subscriptions' : 'payments'
+		if (!(await write(`/api/${resource}/${entry.id}/`, 'DELETE'))) return
 		setAction(undefined)
 		setMessage(isSubscription ? 'Подписка удалена' : 'Платёж удалён')
 		if (!details) heading.current?.focus()
@@ -111,7 +132,11 @@ export function LedgerScreen({
 				onLogout={onLogout}
 				onDismissNotice={onDismissNotice}
 			/>
-			<main className='dash-main ledger-main'>
+			<main
+				aria-busy={pending}
+				inert={pending}
+				className='dash-main ledger-main'
+			>
 				<header className='ledger-heading'>
 					<div>
 						<a className='ledger-back' href='#dashboard'>
@@ -146,10 +171,9 @@ export function LedgerScreen({
 					<p className='sr-only' role='status'>
 						{message}
 					</p>
-					{storageError && (
+					{error && !details && !action && (
 						<p className='ledger-error' role='alert'>
-							Браузер не смог записать данные. Изменения останутся до
-							перезагрузки страницы.
+							{error}
 						</p>
 					)}
 					{visible.length === 0 ? (
@@ -182,7 +206,10 @@ export function LedgerScreen({
 									entry={entry}
 									selected={entry.id === selectedId}
 									rowRef={entry.id === selectedId ? selectedRow : undefined}
-									onDetails={(subscription) => setDetailsId(subscription.id)}
+									onDetails={(subscription) => {
+										setError('')
+										setDetailsId(subscription.id)
+									}}
 									onMarkPaid={markPaid}
 									onEdit={(entry) => setAction({ type: 'edit', entry })}
 									onDelete={(entry) => setAction({ type: 'delete', entry })}
@@ -193,9 +220,16 @@ export function LedgerScreen({
 				</section>
 				{details && !action && (
 					<SubscriptionDetails
+						pending={pending}
+						serverError={error}
 						subscription={details}
 						payments={ledger.payments}
-						onClose={() => setDetailsId(undefined)}
+						onClose={() => {
+							if (!pending) {
+								setError('')
+								setDetailsId(undefined)
+							}
+						}}
 						onEdit={(entry) => setAction({ type: 'edit', entry })}
 						onDelete={(entry) => setAction({ type: 'delete', entry })}
 						onMarkPaid={markPaid}
@@ -203,17 +237,25 @@ export function LedgerScreen({
 				)}
 				{action?.type === 'edit' && (
 					<EntryEditor
+						pending={pending}
+						serverError={error}
 						kind={editorKind}
 						entry={action.entry}
 						categories={selectLedgerCategories(ledger)}
-						onClose={() => setAction(undefined)}
+						onClose={() => {
+							if (!pending) setAction(undefined)
+						}}
 						onSave={saveEntry}
 					/>
 				)}
 				{action?.type === 'delete' && (
 					<LedgerDeleteDialog
+						pending={pending}
+						serverError={error}
 						entry={action.entry}
-						onClose={() => setAction(undefined)}
+						onClose={() => {
+							if (!pending) setAction(undefined)
+						}}
 						onConfirm={() => removeEntry(action.entry)}
 					/>
 				)}

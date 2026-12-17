@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { currency, fullDate } from '../../../demoData'
+import { currency, fullDate } from '../../../finance'
 import type { DashboardModel } from '../model/selectors'
 import { OpenTile } from './OpenTile'
 import { ServiceMark } from './ServiceMark'
@@ -127,10 +127,16 @@ export function TransactionsCard({
 			</div>
 			{filtered.length === 0 && (
 				<div className='empty-payments'>
-					<strong>Платежи не найдены</strong>
-					<button className='reset-filters' onClick={() => setStatus('all')}>
-						Сбросить фильтр
-					</button>
+					<strong>
+						{current.length
+							? 'Платежи не найдены'
+							: 'За этот месяц платежей пока нет'}
+					</strong>
+					{status !== 'all' && (
+						<button className='reset-filters' onClick={() => setStatus('all')}>
+							Сбросить фильтр
+						</button>
+					)}
 				</div>
 			)}
 		</section>

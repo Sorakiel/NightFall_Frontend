@@ -18,6 +18,7 @@ export function Sidebar({
 }) {
 	const logoutButton = useRef<HTMLButtonElement>(null)
 	const todayLabel = new Intl.DateTimeFormat('ru-RU', {
+		timeZone: 'Europe/Moscow',
 		weekday: 'long',
 		day: 'numeric',
 		month: 'long',

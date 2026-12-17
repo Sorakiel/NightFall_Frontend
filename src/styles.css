@@ -167,3 +167,30 @@ body {
 		scroll-behavior: auto !important;
 	}
 }
+
+.session-state,
+.session-warning {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 12px;
+	padding: 16px;
+	text-align: center;
+}
+.session-state {
+	min-height: 100dvh;
+	align-content: center;
+}
+.session-state p {
+	width: 100%;
+}
+.session-warning {
+	background: #312342;
+}
+.session-warning button,
+.session-state button {
+	background: #372b58;
+	color: white;
+	border: 1px solid #736596;
+}

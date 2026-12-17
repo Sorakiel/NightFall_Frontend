@@ -1,19 +1,25 @@
-import { currency } from '../../demoData'
+import { currency } from '../../finance'
 import { Icon } from '../../ui'
 import { Modal } from './Modal'
 import type { LedgerEntry } from './model'
 
 export function LedgerDeleteDialog({
+	pending,
+	serverError,
 	entry,
 	onClose,
 	onConfirm,
 }: {
+	pending: boolean
+	serverError: string
 	entry: LedgerEntry
 	onClose: () => void
 	onConfirm: () => void
 }) {
 	return (
 		<Modal
+			pending={pending}
+			serverError={serverError}
 			titleId='delete-entry-title'
 			onClose={onClose}
 			className='ledger-delete-modal'
