@@ -35,7 +35,7 @@ async function request(path, status, token) {
 
 const { csrfToken } = await request('auth/csrf/', 200)
 assert.ok(cookie && typeof csrfToken === 'string' && csrfToken.trim())
-const again = await request('auth/csrf/', 200)
+const again = await request('auth/csrf', 200)
 assert.ok(again.csrfToken === csrfToken, 'Сессия не сохранилась')
 await request('auth/me/', 401)
 await request('ledger/', 401)
