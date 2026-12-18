@@ -159,6 +159,15 @@ body {
 	}
 }
 
+/* Safari на iPhone увеличивает страницу при фокусе на мелком тексте. */
+@media (max-width: 950px), (pointer: coarse) {
+	#root input:not([type='checkbox'], [type='radio']),
+	#root textarea,
+	#root .ledger-field select {
+		font-size: max(1rem, 16px);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
