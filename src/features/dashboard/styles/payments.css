@@ -27,6 +27,7 @@
 }
 
 .table-scroll {
+	container-type: inline-size;
 	overflow: auto;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
@@ -41,7 +42,6 @@
 	font-size: 0.6875rem;
 	white-space: nowrap;
 	table-layout: fixed;
-	min-width: 40.625rem;
 }
 
 .transactions-card th {
@@ -104,6 +104,43 @@
 	color: var(--text-primary);
 	font-weight: 500;
 	font-variant-numeric: tabular-nums;
+}
+
+@container (width < 40.625rem) {
+	.transactions-card table,
+	.transactions-card tbody {
+		display: block;
+	}
+
+	.transactions-card colgroup {
+		display: none;
+	}
+
+	.transactions-card tbody tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 2px var(--space-2);
+		padding-block: var(--space-2);
+	}
+
+	.transactions-card td {
+		padding: 0;
+	}
+
+	.transactions-card td:nth-child(2) {
+		grid-row: 2;
+		padding-left: 31px;
+	}
+
+	.transactions-card td:nth-child(3) {
+		grid-area: 2 / 2;
+		text-align: right;
+	}
+
+	.transactions-card td.table-amount {
+		grid-area: 1 / 2;
+	}
 }
 
 .table-scroll:has(tbody:empty) {
